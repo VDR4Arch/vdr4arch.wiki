@@ -1,6 +1,6 @@
 __FORCETOC__
-==Allgemein==
-VDR4Arch ist ein fertiger Paketsatz für VDR auf Arch Linux. Höchstes Ziel ist es dabei, die Regeln des [https://wiki.archlinux.org/index.php/DeveloperWiki Arch Linux DeveloperWikis] einzuhalten.
+==General==
+VDR4Arch is a ready to use binary repository for Arch Linux. Our main goal is to follow as many rules of the [https://wiki.archlinux.org/index.php/DeveloperWiki Arch Linux DeveloperWiki] as possible.
 
 ==Installation==
 Diese Installationsanleitung setzt direkt nach der Grundinstallation aus der [[Arch-Linux| Arch Linux-Wikiseite]] an. Solltest du jetzt noch keine lauffähige Arch Linux Grundinstallation haben beginne bitte [[Arch-Linux#Installation_des_Arch_Linux|hier]]
