@@ -197,7 +197,7 @@ In diesem Fall fügen wir den dhcpcd devicegebunden in den Autostart ein
 Beim nächsten Neustart wird jetzt so lange gewartet, bis die Verbindung tatsächlich etabliert ist und erst danach start der VDR.
 
 ==VDR4Arch-Next (VDR 2.1.x)==
-Für die VDR-Entwicklerversion ist ein zusätzliches Repository nötig.
+For VDR developer versions you have to enable a second repository.
 
  [vdr4arch-next]
  SigLevel = PackageRequired
@@ -208,53 +208,42 @@ Für die VDR-Entwicklerversion ist ein zusätzliches Repository nötig.
  Server = http://creimer.net/vdr4arch/repos/stable
 
 
-Das normale vdr4arch Repository muss unbedingt (wie oben gezeigt) in der pacman.conf erhalten bleiben, da nur die veränderten Pakete im Next Repository landen.
+The normal vdr4arch repository has to remain (as shown above) in pacman.conf. The vdr4arch-next repository only contains the altered packages.
 
-====Wechsel zurück von VDR4Arch-Next nach VDR4Arch====
-Dieser Schritt ist grundsätzlich nicht zu empfehlen. Will man es trotzdem unbedingt machen sind einige Schritte dazu notwendig.
+====Switch back from VDR4Arch-Next to VDR4Arch====
+This switch is not recommended at all. If you want to do it either, you have to do a few major steps.
 
-Zuerst muss
+At first. Remove
 
  [vdr4arch-next]
  SigLevel = PackageRequired
  Server = http://creimer.net/vdr4arch/repos/next
 
-aus /etc/pacman.conf entfernt werden
+from /etc/pacman.conf
 
-Danach muss der Paketspeicher von pacman geleert werden.
+Afterwards clean the pacman cache.
 
  pacman -Sc --noconfirm
 
-Dies ist notwendig um mögliche Konflikte durch gleichnamige Pakete zu vermeiden.
-Ein Beispiel
+This is necessary to work around conflicting package names.
 
-Liegt in VDR4Arch-Stable das Paket vdr-aaa-1.0-1-x86_64.pkg.tar.xz [kompiliert gegen VDR 2.0.x] liegt in VDR4Arch-Next das entsprechende Gegenstück vdr-aaa-1.0-2-x86_64.pkg.tar.xz [Kompiliert gegen VDR 2.1.x].
-Wird in VDR4Arch-Stable die pkgrel hochgezählt, hat sie genau den Paketnamen, den das Paket vorher in VDR4Arch-Next hatte (vdr-aaa-1.0-2-x86_64.pkg.tar.xz [Kompiliert gegen VDR 2.0.x]).
+After the pacman cache is empty, start the actual downgrading process.
 
-Wechselt man in dieser Situation zurück zu VDR4Arch-Stable liegt das gleichnamige Paket aus VDR4Arch-Next noch im Paketspeicher. Dieses ist allerdings nicht gegen den VDR in VDR4Arch-Stable kompiliert und dadurch wird der Downgrade mit einem Fehler abgebrochen.
+ pacman -Syuu (pay attention to the second "u")
 
-Ist der Paketspeicher geleert wird über
+==Compile VDR4Arch==
+You need a running Arch Linux base installation on a virtual machine.
 
- pacman -Syuu (Achtung zweimal "u")
-
-der eigentliche Downgrade ausgelöst.
-
-==Selbst kompilieren==
-In einer Archlinux-Installation aufgesetzt auf einer virtuellen Maschine folgendes ausführen.
-
-Installation der Entwicklungsumgebung
+Install the developement environment
  # pacman -S base-devel
 
-[http://repo-make.tuxfamily.org/ repo-make] installieren
+Install [http://repo-make.tuxfamily.org/ repo-make]
  # pacman -U http://downloads.tuxfamily.org/repomake/repo-make-1.0.0-1-any.pkg.tar.xz
 
-PKGBUILDs auschecken
+Clone PKGBUILDs
  # git clone https://github.com/CReimer/vdr4arch.git
  # cd vdr4arch
 
-Automatischen Buildvorgang starten
+Start automatic build
  # repo-make
-Die Pakete landen anschließend im neuen Verzeichnis "repo"
-
-
-[[Kategorie:VDR-Distributionen]]
+All binary packages will land in the subdirectory "repo"
