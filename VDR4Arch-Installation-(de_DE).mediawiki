@@ -13,8 +13,7 @@ Im neu gebooteten System installieren wir zuerst die vdr4arch-keyring
 und fügen anschließend das Repository an das Ende von /etc/pacman.conf
 
  [vdr4arch]
- SigLevel = PackageRequired
- Server = http://creimer.net/vdr4arch/repos/stable
+ Server = http://creimer.net/vdr4arch/repos/$repo/os/$arch
 
 Und aktualisieren die lokale Paketdatenbank
  # pacman -Sy
@@ -24,7 +23,87 @@ Und aktualisieren die lokale Paketdatenbank
 kann man die verfügbaren Pakete auflisten.<br/>
 Weitere Einzelheiten können auch in der [[VDR4Arch/Paketübersicht|Paketübersicht]] nachgelesen werden.<br/>
 
-===Ausgabe über Grafikkarte===
+===Ausgabe VA-API/VDPAU===
+
+====Vorbereitung====
+
+Sollte der X-Server nicht schon auf eine andere Weise gestartet werden, muss der Start des X-Servers aktiviert werden. Dazu benötigen wir xlogin.
+
+ # pacman -S xlogin
+
+Dieses aktivieren wir über
+
+ # systemctl enable xlogin@vdr
+
+
+=====Intel(VA-API)=====
+
+Zuerst muss der X-Server an die Ausgabe mit dem VDR angepasst werden. Dazu muss eine Konfigurationsdatei erstellt werden
+ # nano /etc/X11/xorg.conf.d/20-vdr.conf
+mit folgendem Inhalt
+ Section "Screen"
+   Identifier  "Screen0"
+   Device      "Device0"
+   Monitor     "HDMI1"
+   DefaultDepth  24
+   SubSection "Display"
+     Depth       24
+     Modes     "1920x1080_50" "1920x1080_60" "1920x1080_24"
+   EndSubSection
+ EndSection
+ 
+ Section "Monitor"
+   Identifier  "HDMI1"
+   Modeline    "1920x1080_24"     74.230 1920 2560 2604 2752 1080 1084 1089 1125 +hsync +vsync
+   Modeline    "1920x1080_50"    148.500 1920 2448 2492 2640 1080 1084 1089 1125 +hsync +vsync
+   Modeline    "1920x1080_60"    148.500 1920 2008 2056 2200 1080 1084 1089 1125 +hsync +vsync
+ EndSection
+ 
+ Section "Extensions"
+     Option         "Composite" "Disable"
+ EndSection
+
+Damit die Tonausgabe auch funktioniert legen stellen wir das Standard Device von ALSA in der /etc/asound.conf um.
+
+Bei Intel sollte grundsätzlich das hier funktionieren.
+
+ pcm.!default {
+   type hw
+   card PCH
+   device 7
+ }
+
+Sollte wider erwarten nicht funktionieren, lohnt sich ein Blick in die Deviceliste.
+
+Dafür installieren wir alsa-utils
+ # pacman -S alsa-utils
+
+und geben die Deviceliste mit
+ # aplay -l
+aus.
+
+ **** List of PLAYBACK Hardware Devices ****
+ card 0: PCH [HDA Intel PCH], device 0: ALC662 rev1 Analog [ALC662 rev1 Analog]
+   Subdevices: 1/1
+   Subdevice #0: subdevice #0
+ card 0: PCH [HDA Intel PCH], device 3: HDMI 0 [HDMI 0]
+   Subdevices: 1/1
+   Subdevice #0: subdevice #0
+ card 0: '''PCH''' [HDA Intel PCH], '''device 7''': HDMI 1 [HDMI 1]
+   Subdevices: 1/1
+   Subdevice #0: subdevice #0
+
+Intel hat in den neueren Treiberversionen einen unschönen Grauschleier über dem Bild. Um diesen wegzubekommen installieren wir xorg-xrandr
+
+ pacman -S xorg-xrandr
+
+und erstellen die Datei /home/vdr/.xinitrc
+
+ #!/usr/bin/bash
+ xrandr --output HDMI1 --set "Broadcast RGB" "Full"
+
+
+=====NVidia(VDPAU)=====
 
 Zuerst muss der X-Server an die Ausgabe mit dem VDR angepasst werden. Dazu muss eine Konfigurationsdatei erstellt werden
  # nano /etc/X11/xorg.conf.d/20-vdr.conf
@@ -49,20 +128,13 @@ Für Displays mit falschen DPI-Angaben
     Option         "CustomEDID" "DFP-0:/etc/X11/edid.bin"
 Zum Einlesen einer edid.bin
 
+
 Eine edid.bin erstellt man so:
  # X -verbose 6 > /tmp/xlog 2>&1
 Muss nach etwa 5 Sekunden mit Strg + C abgebrochen werden
 
  # nvidia-xconfig --extract-edids-from-file=/tmp/xlog --extract-edids-output-file=/etc/X11/edid.bin
 
-
-Außerdem muss in der Start des X-Servers aktiviert werden. Dazu benötigen wir xlogin.
-
- # pacman -S xlogin
-
-Dieses aktivieren wir über
-
- # systemctl enable xlogin@vdr
 
 Damit die Tonausgabe auch funktioniert legen stellen wir das Standard Device von ALSA in der /etc/asound.conf um.
 
@@ -74,7 +146,7 @@ Bei NVidia Grafikkarten sollte grundsätzlich das hier funktionieren.
    device 7
  }
 
-Wird keine NVidia Grafikkarte benutzt, oder es sollte wider erwarten nicht funktionieren, lohnt sich ein Blick in die Deviceliste.
+Sollte wider erwarten nicht funktionieren, lohnt sich ein Blick in die Deviceliste.
 
 Dafür installieren wir alsa-utils
  # pacman -S alsa-utils
@@ -91,8 +163,9 @@ aus.
    Subdevices: 0/1
    Subdevice #0: subdevice #0
 
+====Plugins====
 
-====Softhddevice====
+=====Softhddevice=====
 
  # pacman -S nvidia vdr-softhddevice
 
@@ -101,7 +174,7 @@ Und über einen entsprechenden Symlink aktivieren
  # cd /etc/vdr/conf.d
  # ln -s ../conf.avail/50-softhddevice.conf .
 
-====Xineliboutput (eigenständiger VDR)====
+=====Xineliboutput (eigenständiger VDR)=====
 {{Box Hinweis|Nur aus der Erinnerung aufgeschrieben. Noch ungetestet}}
 
  # pacman -S nvidia vdr-xineliboutput
@@ -111,11 +184,11 @@ Und über einen entsprechenden Symlink aktivieren
  # cd /etc/vdr/conf.d
  # ln -s ../conf.avail/50-xineliboutput.conf .
 
-====Xineliboutput (Client/Server)====
+=====Xineliboutput (Client/Server)=====
 {{Box Hinweis|Client/Server Betrieb mit Xineliboutput ist in VDR4Arch im Moment noch nicht vorgesehen}}
 
 ===Ausgabe über Full-Featured===
- # pacman -S nvidia vdr
+ # pacman -S vdr
 (vdr-dvbsddevice und vdr-dvbhddevice sind Bestandteil des vdr Paketes)
 
 Und über einen entsprechenden Symlink aktivieren
@@ -126,7 +199,7 @@ oder
  # ln -s ../conf.avail/50-dvbsddevice.conf .
 
 Für die Technotrend S2-6400 muss natürlich noch der Treiber installiert werden
- # pacman -S v4l-dvb-saa716x
+ # pacman -S technotrend-dvb-drivers
 und mit
  # modprobe saa716x_ff
 geladen werden.
@@ -151,7 +224,7 @@ Damit auch Tastatureingaben im VDR ankommen, muss die Datei /etc/systemd/system/
 
 {{Box Hinweis|Ungetestet: Hinweis bitte entfernen, wenn es funktioniert}}
 
-Jetzt noch den VDR in für den Autostart aktivieren
+Jetzt noch den VDR für den Autostart aktivieren
  # systemctl enable vdr
 
 Und schließlich starten.
@@ -161,51 +234,42 @@ Und schließlich starten.
 ====Auf das Netzwerk warten====
 Für den Fall, dass ein Plugin nicht dazu in der Lage ist, selbstständig auf eine Netzwerkverbindung zu warten sollte folgendes geändert werden.
 
-In /etc/systemd/system/multi-user.target.wants/vdr.service.d die Datei 01-wait-for-net.conf angelegt werden.
+In /etc/systemd/system/vdr.service.d die Datei 01-wait-for-net.conf angelegt werden.
 
- # mkdir -p /etc/systemd/system/multi-user.target.wants/vdr.service.d
- # nano /etc/systemd/system/multi-user.target.wants/vdr.service.d/01-wait-for-net.conf
+ # mkdir -p /etc/systemd/system/vdr.service.d
+ # nano /etc/systemd/system/vdr.service.d/01-wait-for-net.conf
 
  [Unit]
- After=network.target
+ After=network-online.target
 
-Zusätzlich muss die Netzwerkeinstellung überarbeitet werden. Dazu muss zuerst der standardmäßig startende dhcpcd aus dem Autostart entfernt werden.
- # systemctl disable dhcpcd
+Zusätzlich muss die Netzwerkeinstellung überarbeitet werden. Es hat sich gezeigt, das nicht alle netzwerbereitstellenden Daemons dazu in der Lage sind zu erkennen, wann das Netzwerk verfügbar ist. Dadurch hat das network-online.target keine Wirkung.
 
-Danach müssen wir herausfinden, wie das Netzwerkgerät heißt
+Es ist also empfehlenswert die Netzwerkverbindung auf systemd-networkd umzustellen. Dazu gibt es eine sehr umfangreiche Erklärung im [https://wiki.archlinux.org/index.php/Systemd-networkd#Basic_DHCP_network Arch Wiki]
 
- # ip addr
+===Sicherer Shutdown über den Powerbutton===
+Der Powerbutton wird normalerweise von systemd beobachtet. Systemd löst beim Drücken den Shutdown aus. Das wäre alles kein Problem, wenn da nicht der VDR wäre. Der Timer wird nur gespeichert, wenn der VDR den Shutdown selbst auslöst.
 
- 1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default 
-    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
-    inet 127.0.0.1/8 scope host lo
-       valid_lft forever preferred_lft forever
-    inet6 ::1/128 scope host 
-       valid_lft forever preferred_lft forever
- 2: '''enp2s0''': <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
-    link/ether 00:24:1d:d5:c1:42 brd ff:ff:ff:ff:ff:ff
-    inet 192.168.178.35/24 brd 192.168.178.255 scope global enp2s0
-       valid_lft forever preferred_lft forever
-    inet6 fd00::224:1dff:fed5:c142/64 scope global dynamic 
-       valid_lft 6790sec preferred_lft 3190sec
-    inet6 fe80::224:1dff:fed5:c142/64 scope link 
-       valid_lft forever preferred_lft forever
+Im Fall VDR löst den Shutdown aus: /usr/lib/vdr/bin/shutdown.sh  wird gestartet, diese setzt den Wakeup-Timer und löst den Shutdown aus.
+Im Fall systemd löst den Shutdown aus: VDR bekommt von systemd ein SIGTERM gesendet, der VDR beendet sich und systemd fährt mit dem Shutdown fort (Der Wakeup-Timer wurde nicht gesetzt).
 
-In diesem Fall fügen wir den dhcpcd devicegebunden in den Autostart ein
- # systemctl enable dhcpcd@enp2s0
+vdrpbd verbietet systemd auf den Powerbutton zu reagieren. Stattdessen wartet vdrpbd auf den Tastendruck und teilt dem VDR über svdrpsend mit, dass der Powerbutton gedrückt wurde.
 
-Beim nächsten Neustart wird jetzt so lange gewartet, bis die Verbindung tatsächlich etabliert ist und erst danach start der VDR.
+Mit
+ # pacman -S vdrpbd
+wird vdrpbd installiert und über
+ # systemctl enable vdrpbd
+und
+ # systemctl start vdrpbd
+wird der Daemon aktiviert und gestartet.
 
 ==VDR4Arch-Next (VDR 2.1.x)==
 Für die VDR-Entwicklerversion ist ein zusätzliches Repository nötig.
 
  [vdr4arch-next]
- SigLevel = PackageRequired
- Server = http://creimer.net/vdr4arch/repos/next
+ Server = http://creimer.net/vdr4arch/repos/$repo/os/$arch
  
  [vdr4arch]
- SigLevel = PackageRequired
- Server = http://creimer.net/vdr4arch/repos/stable
+ Server = http://creimer.net/vdr4arch/repos/$repo/os/$arch
 
 
 Das normale vdr4arch Repository muss unbedingt (wie oben gezeigt) in der pacman.conf erhalten bleiben, da nur die veränderten Pakete im Next Repository landen.
@@ -216,8 +280,7 @@ Dieser Schritt ist grundsätzlich nicht zu empfehlen. Will man es trotzdem unbed
 Zuerst muss
 
  [vdr4arch-next]
- SigLevel = PackageRequired
- Server = http://creimer.net/vdr4arch/repos/next
+ Server = http://creimer.net/vdr4arch/repos/$repo/os/$arch
 
 aus /etc/pacman.conf entfernt werden
 
@@ -239,14 +302,18 @@ Ist der Paketspeicher geleert wird über
 
 der eigentliche Downgrade ausgelöst.
 
+
+Abschließend muss der Paketspeicher nochmal geleert werden
+ pacman -Sc --noconfirm
+
 ==Selbst kompilieren==
-In einer Archlinux-Installation aufgesetzt auf einer virtuellen Maschine folgendes ausführen.
+In einer Archlinux-Installation, aufgesetzt auf einer virtuellen Maschine folgendes ausführen.
 
 Installation der Entwicklungsumgebung
  # pacman -S base-devel
 
 [http://repo-make.tuxfamily.org/ repo-make] installieren
- # pacman -U http://downloads.tuxfamily.org/repomake/repo-make-1.0.0-1-any.pkg.tar.xz
+ # pacman -U http://downloads.tuxfamily.org/repomake/repo-make-1.1.0-1-any.pkg.tar.xz
 
 PKGBUILDs auschecken
  # git clone https://github.com/CReimer/vdr4arch.git
@@ -255,6 +322,5 @@ PKGBUILDs auschecken
 Automatischen Buildvorgang starten
  # repo-make
 Die Pakete landen anschließend im neuen Verzeichnis "repo"
-
 
 [[Kategorie:VDR-Distributionen]]
