@@ -72,14 +72,13 @@ In case of an nVidia graphic card this conifugration should work:
    device 7
  }
 
-Wird keine NVidia Grafikkarte benutzt, oder es sollte wider erwarten nicht funktionieren, lohnt sich ein Blick in die Deviceliste.
+If no nVidia garphic card is used, or it still doesn't work, you can look at the list of sound devices.
 
-Dafür installieren wir alsa-utils
+For this we need alsa-utils
  # pacman -S alsa-utils
 
-und geben die Deviceliste mit
+The list of sound devices can be get with the following command:
  # aplay -l
-aus.
 
  **** List of PLAYBACK Hardware Devices ****
  card 0: NVidia [HDA NVidia], device 3: HDMI 0 [HDMI 0]
@@ -89,56 +88,53 @@ aus.
    Subdevices: 0/1
    Subdevice #0: subdevice #0
 
-
 ====Softhddevice====
 
  # pacman -S nvidia vdr-softhddevice
 
-Und über einen entsprechenden Symlink aktivieren
+Create a symlink to the configuration file:
 
  # cd /etc/vdr/conf.d
  # ln -s ../conf.avail/50-softhddevice.conf .
 
-====Xineliboutput (eigenständiger VDR)====
-{{Box Hinweis|Nur aus der Erinnerung aufgeschrieben. Noch ungetestet}}
+====Xineliboutput (stand-alone VDR)====
+{{Box Note|This procedure is not yet tested.}}
 
  # pacman -S nvidia vdr-xineliboutput
 
-Und über einen entsprechenden Symlink aktivieren
+Create a symlink to the configuration file:
 
  # cd /etc/vdr/conf.d
  # ln -s ../conf.avail/50-xineliboutput.conf .
 
 ====Xineliboutput (Client/Server)====
-{{Box Hinweis|Client/Server Betrieb mit Xineliboutput ist in VDR4Arch im Moment noch nicht vorgesehen}}
+{{Box Hinweis|Client/Server Usage with Xineliboutput is not yet configured with VDR4Arch}}
 
-===Ausgabe über Full-Featured===
+===Playback using Full-Featured DVB devices===
  # pacman -S nvidia vdr
-(vdr-dvbsddevice und vdr-dvbhddevice sind Bestandteil des vdr Paketes)
+(vdr-dvbsddevice and vdr-dvbhddevice are part of the vdr package)
 
-Und über einen entsprechenden Symlink aktivieren
+Create a symlink to the configuration file:
 
  # cd /etc/vdr/conf.d
  # ln -s ../conf.avail/50-dvbhddevice.conf .
-oder
+or for SD devices
  # ln -s ../conf.avail/50-dvbsddevice.conf .
 
-Für die Technotrend S2-6400 muss natürlich noch der Treiber installiert werden
+The driver for the Technotrend S2-6400 has to be installed
  # pacman -S v4l-dvb-saa716x
-und mit
+and loaded with 
  # modprobe saa716x_ff
-geladen werden.
-Nach einem Neustart übernimmt das natürlich udev.
+When the system is restarted, udev will load the driver automatically.
 
-Die eigentliche Konfiguration läuft über /etc/vdr/conf.avail bzw. über /etc/vdr/conf.d
-VDR spezifische Einstellungen findet man in /etc/vdr/conf.d/10-vdr.conf
+The configuration of vdr is located in /etc/vdr/conf.avail and /etc/vdr/conf.d
+Configuration for the VDR core can be found in /etc/vdr/conf.d/10-vdr.conf
 
-Plugins legen eine Config in /etc/vdr/conf.avail ab und um es zu aktivieren muss ein Symlink nach /etc/vdr/conf.d erstellt werden.
-Plugins werden in alphabetischer Reihenfolge geladen.
+Plugins place their configuration in /etc/vdr/conf.avail. To activate a plugin, a symlink has to be made to /etc/vdr/conf.d
+Plugins are loaded in alphabetical order.
 
-
-Damit auch Tastatureingaben im VDR ankommen, muss die Datei /etc/systemd/system/vdr.service.d/fullfeatured.conf angelegt werden.
-
+To be able to control VDR with the keyboard, the following configuration file has to be created:
+/etc/systemd/system/vdr.service.d/fullfeatured.conf
  [Unit]
  Conflicts=getty@tty8.service
  
@@ -147,19 +143,19 @@ Damit auch Tastatureingaben im VDR ankommen, muss die Datei /etc/systemd/system/
  TTYPath=/dev/tty8
  ExecStartPre=/usr/bin/chvt 8
 
-{{Box Hinweis|Ungetestet: Hinweis bitte entfernen, wenn es funktioniert}}
+{{Box Note|Untested, please remove this note if this works:}}
 
-Jetzt noch den VDR in für den Autostart aktivieren
+Enable autostart of VDR:
  # systemctl enable vdr
 
-Und schließlich starten.
+Start VDR:
  # systemctl start vdr
 
-===Optionale Einstellungen===
-====Auf das Netzwerk warten====
-Für den Fall, dass ein Plugin nicht dazu in der Lage ist, selbstständig auf eine Netzwerkverbindung zu warten sollte folgendes geändert werden.
+===Optional Configuration===
+====Wait for the network====
+In case a plugin is not able to wait for for the network to be available, the following has to be altered:
 
-In /etc/systemd/system/multi-user.target.wants/vdr.service.d die Datei 01-wait-for-net.conf angelegt werden.
+In /etc/systemd/system/multi-user.target.wants/vdr.service.d the file 01-wait-for-net.conf has to be created:
 
  # mkdir -p /etc/systemd/system/multi-user.target.wants/vdr.service.d
  # nano /etc/systemd/system/multi-user.target.wants/vdr.service.d/01-wait-for-net.conf
@@ -170,7 +166,7 @@ In /etc/systemd/system/multi-user.target.wants/vdr.service.d die Datei 01-wait-f
 Zusätzlich muss die Netzwerkeinstellung überarbeitet werden. Dazu muss zuerst der standardmäßig startende dhcpcd aus dem Autostart entfernt werden.
  # systemctl disable dhcpcd
 
-Danach müssen wir herausfinden, wie das Netzwerkgerät heißt
+Then we have to figure out how the network card is called:
 
  # ip addr
 
@@ -192,7 +188,7 @@ Danach müssen wir herausfinden, wie das Netzwerkgerät heißt
 In diesem Fall fügen wir den dhcpcd devicegebunden in den Autostart ein
  # systemctl enable dhcpcd@enp2s0
 
-Beim nächsten Neustart wird jetzt so lange gewartet, bis die Verbindung tatsächlich etabliert ist und erst danach start der VDR.
+At the next reboot, vdr is not started until the network connection is up
 
 ==VDR4Arch-Next (VDR 2.1.x)==
 For VDR developer versions you have to enable a second repository.
