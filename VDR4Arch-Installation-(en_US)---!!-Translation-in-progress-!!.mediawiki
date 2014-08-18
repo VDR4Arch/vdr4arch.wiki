@@ -3,32 +3,32 @@ __FORCETOC__
 VDR4Arch is a ready to use binary repository for Arch Linux. Our main goal is to follow as many rules of the [https://wiki.archlinux.org/index.php/DeveloperWiki Arch Linux DeveloperWiki] as possible.
 
 ==Installation==
-Diese Installationsanleitung setzt direkt nach der Grundinstallation aus der [[Arch-Linux| Arch Linux-Wikiseite]] an. Solltest du jetzt noch keine lauffähige Arch Linux Grundinstallation haben beginne bitte [[Arch-Linux#Installation_des_Arch_Linux|hier]]
+This installation guide assumes a default install of  arch linux [[Arch-Linux| Arch Linux-Wiki]]. If you don't have a running arch linux installation, start [[Arch-Linux#Installation_des_Arch_Linux|here]]
 
-Im neu gebooteten System installieren wir zuerst die vdr4arch-keyring
+After booting the system, first we install vdr4arch-keyring
 
  # wget http://creimer.net/vdr4arch/repo/vdr4arch-keyring-20130219-1-any.pkg.tar.xz
  # pacman -U vdr4arch-keyring-20130219-1-any.pkg.tar.xz
 
-und fügen anschließend das Repository an das Ende von /etc/pacman.conf
+Then we add the repository at the end of /etc/pacman.conf
 
  [vdr4arch]
  SigLevel = PackageRequired
  Server = http://creimer.net/vdr4arch/repos/stable
 
-Und aktualisieren die lokale Paketdatenbank
+Then we update the package database
  # pacman -Sy
 
-Über
+This command:
  # pacman -Sl vdr4arch
-kann man die verfügbaren Pakete auflisten.<br/>
-Weitere Einzelheiten können auch in der [[VDR4Arch/Paketübersicht|Paketübersicht]] nachgelesen werden.<br/>
+lists the available packages.<br/>
+For more details see the [[VDR4Arch/Paketübersicht|Packetlist]]
+<br/>
 
-===Ausgabe über Grafikkarte===
+===Configuration of the Videocard===
 
-Zuerst muss der X-Server an die Ausgabe mit dem VDR angepasst werden. Dazu muss eine Konfigurationsdatei erstellt werden
+First must the X-Server be configured for use with VDR. The following new configuration file is needed:
  # nano /etc/X11/xorg.conf.d/20-vdr.conf
-mit folgendem Inhalt
  Section "Screen"
     Identifier     "Screen0"
     Device         "Device0"
@@ -42,31 +42,29 @@ mit folgendem Inhalt
         Modes      "1920x1080_50" "1920x1080_60_0" "1920x1080_24"
     EndSubSection
  EndSection
-Dieses Grundgerüst muss dann in Ausnahmefällen noch etwas erweitert werden:
+In rare occasions this file has to be expanded:
     Option         "DPI" "100x100"
     Option         "UseEdidDpi" "False"
-Für Displays mit falschen DPI-Angaben
+For screens with wrong DPI data:
     Option         "CustomEDID" "DFP-0:/etc/X11/edid.bin"
-Zum Einlesen einer edid.bin
+The above line loads a custom edid.
 
-Eine edid.bin erstellt man so:
+The edid file can be generated with the following commands:
  # X -verbose 6 > /tmp/xlog 2>&1
-Muss nach etwa 5 Sekunden mit Strg + C abgebrochen werden
-
+The above command has to be terminated with ctrl-C after about 5 seconds. Finally run the following command:
  # nvidia-xconfig --extract-edids-from-file=/tmp/xlog --extract-edids-output-file=/etc/X11/edid.bin
 
-
-Außerdem muss in der Start des X-Servers aktiviert werden. Dazu benötigen wir xlogin.
+The X server has to be started at boot. This can be done with xlogin
 
  # pacman -S xlogin
 
-Dieses aktivieren wir über
+The xlogin service has to be activated with the following command:
 
  # systemctl enable xlogin@vdr
 
-Damit die Tonausgabe auch funktioniert legen stellen wir das Standard Device von ALSA in der /etc/asound.conf um.
+If there's no sound, the default soundcard can be specified in /etc/asound.conf:
 
-Bei NVidia Grafikkarten sollte grundsätzlich das hier funktionieren.
+In case of an nVidia graphic card this conifugration should work:
 
  pcm.!default {
    type hw
