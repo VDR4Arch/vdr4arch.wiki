@@ -246,7 +246,7 @@ Zusätzlich muss die Netzwerkeinstellung überarbeitet werden. Es hat sich gezei
 
 Es ist also empfehlenswert die Netzwerkverbindung auf systemd-networkd umzustellen. Dazu gibt es eine sehr umfangreiche Erklärung im [https://wiki.archlinux.org/index.php/Systemd-networkd#Basic_DHCP_network Arch Wiki]
 
-===Sicherer Shutdown über den Powerbutton===
+====Sicherer Shutdown über den Powerbutton====
 Der Powerbutton wird normalerweise von systemd beobachtet. Systemd löst beim Drücken den Shutdown aus. Das wäre alles kein Problem, wenn da nicht der VDR wäre. Der Timer wird nur gespeichert, wenn der VDR den Shutdown selbst auslöst.
 
 Im Fall VDR löst den Shutdown aus: /usr/lib/vdr/bin/shutdown.sh  wird gestartet, diese setzt den Wakeup-Timer und löst den Shutdown aus.
