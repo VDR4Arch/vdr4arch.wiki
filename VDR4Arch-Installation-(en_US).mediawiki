@@ -169,7 +169,7 @@ The list of sound devices can be get with the following command:
 
 ====Plugins====
 
-====Softhddevice=====
+=====Softhddevice======
 
  # pacman -S nvidia vdr-softhddevice
 
@@ -178,7 +178,7 @@ And activate it with a corresponding symlink.
  # cd /etc/vdr/conf.d
  # ln -s ../conf.avail/50-softhddevice.conf .
 
-====Xineliboutput (stand-alone VDR)====
+=====Xineliboutput (stand-alone VDR)=====
 {{Box Note|This procedure is not yet tested.}}
 
  # pacman -S nvidia vdr-xineliboutput
