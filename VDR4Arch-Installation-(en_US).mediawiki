@@ -248,7 +248,7 @@ Additionally we have to edit the network configuration. Not all network handling
 
 It's recommended to use systemd-networkd. There's a really good documentation over at the [https://wiki.archlinux.org/index.php/Systemd-networkd#Basic_DHCP_network Arch Wiki]
 
-===Safe shutdown with the power button===
+====Safe shutdown with the power button====
 Usually systemd handles the powerbutton. Systemd triggers the shutdown if someone presses the powerbutton. Normally this is no big deal, but in case of vdr it is. VDR is only able to save the wakeup timer, if it also triggered the shutdown.
 
 In case VDR triggers the shutdown: /usr/lib/vdr/bin/shutdown.sh gets started, it sets the wakeup timer and finally triggers the system shutdown.
