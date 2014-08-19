@@ -179,8 +179,6 @@ And activate it with a corresponding symlink.
  # ln -s ../conf.avail/50-softhddevice.conf .
 
 =====Xineliboutput (stand-alone VDR)=====
-{{Box Note|This procedure is not yet tested.}}
-
  # pacman -S nvidia vdr-xineliboutput
 
 Create a symlink to the configuration file:
@@ -188,9 +186,121 @@ Create a symlink to the configuration file:
  # cd /etc/vdr/conf.d
  # ln -s ../conf.avail/50-xineliboutput.conf .
 
-=====Xineliboutput (Client/Server)=====
-{{Box Hinweis|Client/Server Usage with Xineliboutput is not yet configured with VDR4Arch}}
+Edit the configuration file:
+# nano /etc/vdr/50-xineliboutput.conf
+{{{
+[xineliboutput]
+#--local=NAME
+#    Use local frontend NAME
+#    Supported frontends:
+#    sxfe    (X11)
+#    fbfe    (framebuffer)
+#    none    (only remote frontends)
+--local=none
 
+#--remote=PORT
+#    Listen PORT for remote clients
+#    (default 3789)
+#    none or 0 disables remote mode
+#    Also local interface address can be specified:
+#    --remote=<ip>:<port>  (default is all interfaces)
+--remote=37890
+
+#--audio=NAME
+#    Use audio driver NAME for local frontend
+#    Supported values:
+#    auto, alsa, oss, esound, none
+
+#--video=NAME
+#    Use video driver NAME for local frontend
+#    Supported values:
+#    for sxfe: auto, x11, xshm, xv, xvmc, xxmc, vdpau,  vaapi, vidix, sdl, opengl, none
+#    for fbfe: auto, fb, DirectFB, vidixfb, sdl, dxr3, aadxr3, none
+
+#--fullscreen
+#    Fullscreen mode (X11)
+
+#--hud[=flag[,flag]]
+#    Head Up Display OSD (X11)
+#    flags:
+#    xshape  Use XShape instead of compositing
+#    opengl  Use OpenGL instead of compositing
+
+#--opengl
+#    Use OpenGL for video and Head Up Display OSD
+
+#--width=x
+#    Window width
+
+#--height=x
+#    Window width
+
+#--geometry=WxH[+X+Y]
+#    Set output window geometry (X style)
+
+#--display=DISP
+#    Use X11 display DISP
+#"   (or framebuffer device name)
+
+#--wid=ID
+#    Use existing X11 window
+#    Special ID for root window: --wid=root
+
+#--modeswitch
+#    Enable video mode switching
+
+#--post=NAME
+#    Use xine post plugin NAME
+#    format: pluginname[:arg=val[,arg=val]][,...]\n"
+#    example: \n"
+#    --post=upmix;tvtime:enabled=1,cheap_mode=1\n"
+
+#--primary
+#    Force xineliboutput to be primary device when
+#    there are active frontend(s)
+--primary
+
+#--exit-on-close
+#    Exit vdr when local frontend window is closed
+
+#--config=file
+#    Use xine-lib config file
+}}}
+restart VDR, so the plugin gets loaded
+{{{
+# systemctl restart vdr
+}}}
+Connect to VDR with vdr-sxfe:
+{{{
+# vdr-sxfe 127.0.0.1
+}}}
+
+=====Xineliboutput (Client/Server)=====
+For client-server use with xineliboutput, create the file 
+/var/lib/vdr/plugins/xineliboutput/allowed_hosts.conf
+{{{
+#
+# allowed_hosts This file describes a number of host addresses that
+#               are allowed to connect to the xineliboutput plugin
+#               of the Video Disk Recorder (VDR) running on this system.
+# Syntax:
+#
+# IP-Address[/Netmask]
+#
+
+127.0.0.1             # always accept localhost
+#192.168.100.0/24     # any host on the local net
+#204.152.189.113      # a specific host
+#0.0.0.0/0            # any host on any net (USE THIS WITH CARE!)
+}}}
+restart VDR so the configuration is reloaded
+{{{
+# systemctl restart vdr
+}}}
+Then connect from a different PC with the command
+{{{
+# vdr-sxfe <IP-address of the server>
+}}}
 ===Playback using Full-Featured DVB devices===
  # pacman -S vdr
 (vdr-dvbsddevice and vdr-dvbhddevice are part of the vdr package)
