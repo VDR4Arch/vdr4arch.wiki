@@ -188,7 +188,6 @@ Create a symlink to the configuration file:
 
 Edit the configuration file:
 # nano /etc/vdr/50-xineliboutput.conf
-{{{
 [xineliboutput]
 #--local=NAME
 #    Use local frontend NAME
@@ -265,20 +264,19 @@ Edit the configuration file:
 
 #--config=file
 #    Use xine-lib config file
-}}}
+
 restart VDR, so the plugin gets loaded
-{{{
+
 # systemctl restart vdr
-}}}
+
 Connect to VDR with vdr-sxfe:
-{{{
+
 # vdr-sxfe 127.0.0.1
-}}}
+
 
 =====Xineliboutput (Client/Server)=====
 For client-server use with xineliboutput, create the file 
 /var/lib/vdr/plugins/xineliboutput/allowed_hosts.conf
-{{{
 #
 # allowed_hosts This file describes a number of host addresses that
 #               are allowed to connect to the xineliboutput plugin
@@ -292,15 +290,11 @@ For client-server use with xineliboutput, create the file
 #192.168.100.0/24     # any host on the local net
 #204.152.189.113      # a specific host
 #0.0.0.0/0            # any host on any net (USE THIS WITH CARE!)
-}}}
 restart VDR so the configuration is reloaded
-{{{
 # systemctl restart vdr
-}}}
 Then connect from a different PC with the command
-{{{
 # vdr-sxfe <IP-address of the server>
-}}}
+
 ===Playback using Full-Featured DVB devices===
  # pacman -S vdr
 (vdr-dvbsddevice and vdr-dvbhddevice are part of the vdr package)
