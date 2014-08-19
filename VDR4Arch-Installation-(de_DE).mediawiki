@@ -15,7 +15,7 @@ und fügen anschließend das Repository an das Ende von /etc/pacman.conf
  [vdr4arch]
  Server = http://creimer.net/vdr4arch/repos/$repo/os/$arch
 
-Und aktualisieren die lokale Paketdatenbank
+Dann aktualisieren wir die lokale Paketdatenbank
  # pacman -Sy
 
 Über
