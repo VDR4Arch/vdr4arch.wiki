@@ -179,6 +179,9 @@ And activate it with a corresponding symlink.
  # ln -s ../conf.avail/50-softhddevice.conf .
 
 =====Xineliboutput (stand-alone VDR)=====
+{{Box Note|This procedure is not yet tested.}}
+
+=====Xineliboutput (Client/Server)=====
  # pacman -S nvidia vdr-xineliboutput
 
 Create a symlink to the configuration file:
@@ -307,10 +310,9 @@ Connect to VDR with vdr-sxfe:
 
  # vdr-sxfe 127.0.0.1
 
-
-=====Xineliboutput (Client/Server)=====
-For client-server use with xineliboutput, create the file 
+To connect with other PC's on the network, create the file 
  /var/lib/vdr/plugins/xineliboutput/allowed_hosts.conf
+In  this example, we allow access from 192.168.31.0 ... 192.168.31.255
  #
  # allowed_hosts This file describes a number of host addresses that
  #               are allowed to connect to the xineliboutput plugin
@@ -321,7 +323,7 @@ For client-server use with xineliboutput, create the file
  #
  
  127.0.0.1             # always accept localhost
- #192.168.100.0/24     # any host on the local net
+ 192.168.31.0/24     # any host on the local net
  #204.152.189.113      # a specific host
  #0.0.0.0/0            # any host on any net (USE THIS WITH CARE!)
 restart VDR so the configuration is reloaded
