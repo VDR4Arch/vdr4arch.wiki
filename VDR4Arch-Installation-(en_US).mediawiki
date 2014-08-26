@@ -169,7 +169,7 @@ The list of sound devices can be get with the following command:
 
 ====Plugins====
 
-=====Softhddevice======
+=====Softhddevice=====
 
  # pacman -S nvidia vdr-softhddevice
 
@@ -179,157 +179,38 @@ And activate it with a corresponding symlink.
  # ln -s ../conf.avail/50-softhddevice.conf .
 
 =====Xineliboutput (stand-alone VDR)=====
-{{Box Note|This procedure is not yet tested.}}
+ # pacman -S nvidia vdr-xineliboutput xineliboutput-frontends
 
-=====Xineliboutput (Client/Server)=====
- # pacman -S nvidia vdr-xineliboutput
-
-Create a symlink to the configuration file:
+And activate it with a corresponding symlink.
 
  # cd /etc/vdr/conf.d
  # ln -s ../conf.avail/50-xineliboutput.conf .
 
-Edit the configuration file:
- # nano /etc/vdr/50-xineliboutput.conf
- [xineliboutput]
- #--local=NAME
- #    Use local frontend NAME
- #    Supported frontends:
- #    sxfe    (X11)
- #    fbfe    (framebuffer)
- #    none    (only remote frontends)
- --local=none
- 
- #--remote=PORT
- #    Listen PORT for remote clients
- #    (default 3789)
- #    none or 0 disables remote mode
- #    Also local interface address can be specified:
- #    --remote=<ip>:<port>  (default is all interfaces)
- --remote=37890
- 
- #--audio=NAME
- #    Use audio driver NAME for local frontend
- #    Supported values:
- #    auto, alsa, oss, esound, none
- 
- #--video=NAME
- #    Use video driver NAME for local frontend
- #    Supported values:
- #    for sxfe: auto, x11, xshm, xv, xvmc, xxmc, vdpau,  vaapi, vidix, sdl, opengl, none
- #    for fbfe: auto, fb, DirectFB, vidixfb, sdl, dxr3, aadxr3, none
- 
- #--fullscreen
- #    Fullscreen mode (X11)
- 
- #--hud[=flag[,flag]]
- #    Head Up Display OSD (X11)
- #    flags:
- #    xshape  Use XShape instead of compositing
- #    opengl  Use OpenGL instead of compositing
- 
- #--opengl
- #    Use OpenGL for video and Head Up Display OSD
- 
- #--width=x
- #    Window width
- 
- #--height=x
- #    Window width
- 
- #--geometry=WxH[+X+Y]
- #    Set output window geometry (X style)
- 
- #--display=DISP
- #    Use X11 display DISP
- #"   (or framebuffer device name)
- 
- #--wid=ID
- #    Use existing X11 window
- #    Special ID for root window: --wid=root
- 
- #--modeswitch
- #    Enable video mode switching
- 
- #--post=NAME
- #    Use xine post plugin NAME
- #    format: pluginname[:arg=val[,arg=val]][,...]\n"
- #    example: \n"
- #    --post=upmix;tvtime:enabled=1,cheap_mode=1\n"
- 
- #--primary
- #    Force xineliboutput to be primary device when
- #    there are active frontend(s)
- --primary
-  
- #--exit-on-close
- #    Exit vdr when local frontend window is closed
- 
- #--config=file
- #    Use xine-lib config file
-Create the following configuration file so vdr-sxfe can be controlled via the keyboard:
-# nano /var/lib/vdr/remote.conf
- XKeySym.Up         Up
- XKeySym.Down       Down
- XKeySym.Menu       m
- XKeySym.Ok         Return
- XKeySym.Back       BackSpace
- XKeySym.Left       Left
- XKeySym.Right      Right
- XKeySym.Red        F1
- XKeySym.Green      F2
- XKeySym.Yellow     F3
- XKeySym.Blue       F4
- XKeySym.0          0
- XKeySym.1          1
- XKeySym.2          2
- XKeySym.3          3
- XKeySym.4          4
- XKeySym.5          5
- XKeySym.6          6
- XKeySym.7          7
- XKeySym.8          8
- XKeySym.9          9
- XKeySym.Info       i
- XKeySym.Pause      space
- XKeySym.FastFwd    F6
- XKeySym.FastRew    F5
- XKeySym.Power      p
- XKeySym.Volume+    F12
- XKeySym.Volume-    F11
- XKeySym.Mute       F10
- XKeySym.User7      F7
- XKeySym.User8      F8
- XKeySym.User9      F9
+Set --local=sxfe (or --local=fbfe) and --remote=none in /etc/vdr/conf.d/50-xineliboutput.conf
 
-restart VDR, so the plugin gets loaded
+=====Xineliboutput (Client/Server)=====
+======Server======
+ # pacman -S nvidia vdr-xineliboutput
 
- # systemctl restart vdr
+And activate it with a corresponding symlink.
 
-Connect to VDR with vdr-sxfe:
+ # cd /etc/vdr/conf.d
+ # ln -s ../conf.avail/50-xineliboutput.conf .
 
- # vdr-sxfe 127.0.0.1
+Set --local=none and --remote=3789 in /etc/vdr/conf.d/50-xineliboutput.conf
 
-To connect with other PC's on the network, create the file 
- /var/lib/vdr/plugins/xineliboutput/allowed_hosts.conf
-In  this example, we allow access from 192.168.31.0 ... 192.168.31.255
- #
- # allowed_hosts This file describes a number of host addresses that
- #               are allowed to connect to the xineliboutput plugin
- #               of the Video Disk Recorder (VDR) running on this system.
- # Syntax:
- #
- # IP-Address[/Netmask]
- #
- 
- 127.0.0.1             # always accept localhost
- 192.168.31.0/24     # any host on the local net
- #204.152.189.113      # a specific host
- #0.0.0.0/0            # any host on any net (USE THIS WITH CARE!)
-restart VDR so the configuration is reloaded
- # systemctl restart vdr
-Then connect from a different PC with the command
- # vdr-sxfe <IP-address of the server>
+======Client======
+
+Install Xineliboutput frontends
+
+ # pacman -S xineliboutput-frontends
+
+To start vdr-sxfe frontend run:
+ # vdr-sxfe <IP address of the server>
+
+To start vdr-fbfe frontend run:
+ # vdr-fbfe <IP address of the server>
+
 
 ===Playback using Full-Featured DVB devices===
  # pacman -S vdr
