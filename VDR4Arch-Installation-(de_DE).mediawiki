@@ -175,8 +175,6 @@ Und über einen entsprechenden Symlink aktivieren
  # ln -s ../conf.avail/50-softhddevice.conf .
 
 =====Xineliboutput (eigenständiger VDR)=====
-{{Box Hinweis|Nur aus der Erinnerung aufgeschrieben. Noch ungetestet}}
-
  # pacman -S nvidia vdr-xineliboutput
 
 Und über einen entsprechenden Symlink aktivieren
@@ -184,8 +182,30 @@ Und über einen entsprechenden Symlink aktivieren
  # cd /etc/vdr/conf.d
  # ln -s ../conf.avail/50-xineliboutput.conf .
 
+Setze --local=sxfe (oder --local=fbfe) und --remote=none in  der /etc/vdr/conf.d/50-xineliboutput.conf
+
 =====Xineliboutput (Client/Server)=====
-{{Box Hinweis|Client/Server Betrieb mit Xineliboutput ist in VDR4Arch im Moment noch nicht vorgesehen}}
+======Server======
+ # pacman -S nvidia vdr-xineliboutput
+
+Und über einen entsprechenden Symlink aktivieren
+
+ # cd /etc/vdr/conf.d
+ # ln -s ../conf.avail/50-xineliboutput.conf .
+
+Setze --local=none und --remote=3789 in  der /etc/vdr/conf.d/50-xineliboutput.conf
+
+======Client======
+
+Installiere die Xineliboutput Frontends
+
+ # pacman -S xineliboutput-frontends
+
+Um vdr-sxfe zu starten:
+ # vdr-sxfe <IP-Adresse des Servers>
+
+Um vdr-fbfe zu starten:
+ # vdr-fbfe <IP-Adresse des Servers>
 
 ===Ausgabe über Full-Featured===
  # pacman -S vdr
