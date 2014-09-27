@@ -264,10 +264,22 @@ In /etc/systemd/system/multi-user.target.wants/vdr.service.d the file 01-wait-fo
 
  [Unit]
  After=network-online.target
+ Wants=network-online.target
 
 Additionally we have to edit the network configuration. Not all network handling daemons are able to detect if there's actually a working network connection. And as a result of that network-online.target doesn't always work as expected.
 
-It's recommended to use systemd-networkd. There's a really good documentation over at the [https://wiki.archlinux.org/index.php/Systemd-networkd#Basic_DHCP_network Arch Wiki]
+It's known to work with systemd-networkd and NetworkManager
+
+Therefore it's recommended to use systemd-networkd. There's a really good documentation over at the [https://wiki.archlinux.org/index.php/Systemd-networkd#Basic_DHCP_network Arch Wiki]
+
+Additionally a special daemon needs to be enabled.
+
+ systemctl enable systemd-networkd-wait-online
+
+
+For NetworkManager it is
+
+ systemctl enable NetworkManager-wait-online
 
 ====Safe shutdown with the power button====
 Usually systemd handles the powerbutton. Systemd triggers the shutdown if someone presses the powerbutton. Normally this is no big deal, but in case of vdr it is. VDR is only able to save the wakeup timer, if it also triggered the shutdown.
