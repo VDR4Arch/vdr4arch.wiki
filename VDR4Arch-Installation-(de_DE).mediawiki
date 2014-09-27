@@ -261,10 +261,21 @@ In /etc/systemd/system/vdr.service.d die Datei 01-wait-for-net.conf angelegt wer
 
  [Unit]
  After=network-online.target
+ Wants=network-online.target
 
 Zusätzlich muss die Netzwerkeinstellung überarbeitet werden. Es hat sich gezeigt, das nicht alle netzwerbereitstellenden Daemons dazu in der Lage sind zu erkennen, wann das Netzwerk verfügbar ist. Dadurch hat das network-online.target keine Wirkung.
 
-Es ist also empfehlenswert die Netzwerkverbindung auf systemd-networkd umzustellen. Dazu gibt es eine sehr umfangreiche Erklärung im [https://wiki.archlinux.org/index.php/Systemd-networkd#Basic_DHCP_network Arch Wiki]
+Sicher funktioniert es mit systemd-networkd oder NetworkManager
+
+Es ist also empfehlenswert die Netzwerkverbindung auf systemd-networkd umzustellen und folgenden Befehl auszuführen. 
+
+ systemctl enable systemd-networkd-wait-online
+
+Dazu gibt es eine sehr umfangreiche Erklärung im [https://wiki.archlinux.org/index.php/Systemd-networkd#Basic_DHCP_network Arch Wiki]
+
+Für NetworkManager ist es dieser Befehl
+
+ systemctl enable NetworkManager-wait-online
 
 ====Sicherer Shutdown über den Powerbutton====
 Der Powerbutton wird normalerweise von systemd beobachtet. Systemd löst beim Drücken den Shutdown aus. Das wäre alles kein Problem, wenn da nicht der VDR wäre. Der Timer wird nur gespeichert, wenn der VDR den Shutdown selbst auslöst.
