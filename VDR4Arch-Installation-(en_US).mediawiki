@@ -40,7 +40,10 @@ The xlogin service has to be activated with the following command:
 
 =====Intel(VA-API)=====
 
-First must the X-Server be configured for use with VDR. The following new configuration file is needed:
+First must the driver be installed:
+ pacman -S xf86-video-intel
+
+Afterwards must the X-Server be configured for use with VDR. The following new configuration file is needed:
  # nano /etc/X11/xorg.conf.d/20-vdr.conf
  Section "Screen"
    Identifier  "Screen0"
@@ -105,7 +108,10 @@ and add or edit the file /home/vdr/.xinitrc
 
 =====NVidia(VDPAU)=====
 
-First must the X-Server be configured for use with VDR. The following new configuration file is needed:
+First must the driver be installed:
+ pacman -S nvidia
+
+Afterwards must the X-Server be configured for use with VDR. The following new configuration file is needed:
  # nano /etc/X11/xorg.conf.d/20-vdr.conf
  Section "Screen"
    Identifier  "Screen0"
@@ -171,7 +177,7 @@ The list of sound devices can be get with the following command:
 
 =====Softhddevice=====
 
- # pacman -S nvidia vdr-softhddevice
+ # pacman -S vdr-softhddevice
 
 And activate it with a corresponding symlink.
 
@@ -179,7 +185,7 @@ And activate it with a corresponding symlink.
  # ln -s ../conf.avail/50-softhddevice.conf .
 
 =====Xineliboutput (stand-alone VDR)=====
- # pacman -S nvidia vdr-xineliboutput xineliboutput-frontends
+ # pacman -S vdr-xineliboutput xineliboutput-frontends
 
 And activate it with a corresponding symlink.
 
@@ -190,7 +196,7 @@ Set --local=sxfe (or --local=fbfe) and --remote=none in /etc/vdr/conf.d/50-xinel
 
 =====Xineliboutput (Client/Server)=====
 ======Server======
- # pacman -S nvidia vdr-xineliboutput
+ # pacman -S vdr-xineliboutput
 
 And activate it with a corresponding symlink.
 
