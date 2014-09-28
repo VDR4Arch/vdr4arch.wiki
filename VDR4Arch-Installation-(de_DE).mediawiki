@@ -38,7 +38,10 @@ Dieses aktivieren wir über
 
 =====Intel(VA-API)=====
 
-Zuerst muss der X-Server an die Ausgabe mit dem VDR angepasst werden. Dazu muss eine Konfigurationsdatei erstellt werden
+Zuerst muss der Treiber installiert werden:
+ pacman -S xf86-video-intel
+
+Danach wird der X-Server an die Ausgabe mit dem VDR angepasst werden. Dazu muss eine Konfigurationsdatei erstellt werden
  # nano /etc/X11/xorg.conf.d/20-vdr.conf
 mit folgendem Inhalt
  Section "Screen"
@@ -105,7 +108,10 @@ und erstellen die Datei /home/vdr/.xinitrc
 
 =====NVidia(VDPAU)=====
 
-Zuerst muss der X-Server an die Ausgabe mit dem VDR angepasst werden. Dazu muss eine Konfigurationsdatei erstellt werden
+Zuerst muss der Treiber installiert werden
+ pacman -S nvidia
+
+Danach wird der X-Server an die Ausgabe mit dem VDR angepasst werden. Dazu muss eine Konfigurationsdatei erstellt werden
  # nano /etc/X11/xorg.conf.d/20-vdr.conf
 mit folgendem Inhalt
  Section "Screen"
@@ -167,7 +173,7 @@ aus.
 
 =====Softhddevice=====
 
- # pacman -S nvidia vdr-softhddevice
+ # pacman -S vdr-softhddevice
 
 Und über einen entsprechenden Symlink aktivieren
 
@@ -175,7 +181,7 @@ Und über einen entsprechenden Symlink aktivieren
  # ln -s ../conf.avail/50-softhddevice.conf .
 
 =====Xineliboutput (eigenständiger VDR)=====
- # pacman -S nvidia vdr-xineliboutput
+ # pacman -S vdr-xineliboutput
 
 Und über einen entsprechenden Symlink aktivieren
 
@@ -186,7 +192,7 @@ Setze --local=sxfe (oder --local=fbfe) und --remote=none in  der /etc/vdr/conf.d
 
 =====Xineliboutput (Client/Server)=====
 ======Server======
- # pacman -S nvidia vdr-xineliboutput
+ # pacman -S vdr-xineliboutput
 
 Und über einen entsprechenden Symlink aktivieren
 
