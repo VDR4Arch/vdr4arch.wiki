@@ -302,10 +302,9 @@ To enable vdrpbd:
  # systemctl enable vdrpbd
  # systemctl start vdrpbd
 
-==VDR4Arch-Next (VDR 2.1.x)==
-For VDR developer versions you have to enable a second repository.
+==VDR4Arch-Testing==
 
- [vdr4arch-next]
+ [vdr4arch-testing]
  SigLevel = PackageRequired
  Server = http://creimer.net/vdr4arch/repos/next
  
@@ -313,11 +312,7 @@ For VDR developer versions you have to enable a second repository.
  SigLevel = PackageRequired
  Server = http://creimer.net/vdr4arch/repos/stable
 
-
-The normal vdr4arch repository has to remain (as shown above) in pacman.conf. The vdr4arch-next repository only contains the altered packages.
-
-====Switch back from VDR4Arch-Next to VDR4Arch====
-This switch is not recommended at all. If you want to do it either, you have to do a few major steps.
+====Switch back from VDR4Arch-Testing to VDR4Arch====
 
 At first. Remove
 
@@ -327,13 +322,7 @@ At first. Remove
 
 from /etc/pacman.conf
 
-Afterwards clean the pacman cache.
-
- pacman -Sc --noconfirm
-
-This is necessary to work around conflicting package names.
-
-After the pacman cache is empty, start the actual downgrading process.
+To start the actual downgrading process:
 
  pacman -Syuu (pay attention to the second "u")
 
