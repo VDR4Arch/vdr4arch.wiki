@@ -299,49 +299,25 @@ und
  # systemctl start vdrpbd
 wird der Daemon aktiviert und gestartet.
 
-==VDR4Arch-Next (VDR 2.1.x)==
-Für die VDR-Entwicklerversion ist ein zusätzliches Repository nötig.
+==VDR4Arch-Testing==
 
- [vdr4arch-next]
+ [vdr4arch-testing]
  Server = http://creimer.net/vdr4arch/repos/$repo/os/$arch
  
  [vdr4arch]
  Server = http://creimer.net/vdr4arch/repos/$repo/os/$arch
 
-
-Das normale vdr4arch Repository muss unbedingt (wie oben gezeigt) in der pacman.conf erhalten bleiben, da nur die veränderten Pakete im Next Repository landen.
-
-====Wechsel zurück von VDR4Arch-Next nach VDR4Arch====
-Dieser Schritt ist grundsätzlich nicht zu empfehlen. Will man es trotzdem unbedingt machen sind einige Schritte dazu notwendig.
+====Wechsel zurück von VDR4Arch-Testing nach VDR4Arch====
 
 Zuerst muss
 
- [vdr4arch-next]
+ [vdr4arch-testing]
  Server = http://creimer.net/vdr4arch/repos/$repo/os/$arch
 
 aus /etc/pacman.conf entfernt werden
 
-Danach muss der Paketspeicher von pacman geleert werden.
-
- pacman -Sc --noconfirm
-
-Dies ist notwendig um mögliche Konflikte durch gleichnamige Pakete zu vermeiden.
-Ein Beispiel
-
-Liegt in VDR4Arch-Stable das Paket vdr-aaa-1.0-1-x86_64.pkg.tar.xz [kompiliert gegen VDR 2.0.x] liegt in VDR4Arch-Next das entsprechende Gegenstück vdr-aaa-1.0-2-x86_64.pkg.tar.xz [Kompiliert gegen VDR 2.1.x].
-Wird in VDR4Arch-Stable die pkgrel hochgezählt, hat sie genau den Paketnamen, den das Paket vorher in VDR4Arch-Next hatte (vdr-aaa-1.0-2-x86_64.pkg.tar.xz [Kompiliert gegen VDR 2.0.x]).
-
-Wechselt man in dieser Situation zurück zu VDR4Arch-Stable liegt das gleichnamige Paket aus VDR4Arch-Next noch im Paketspeicher. Dieses ist allerdings nicht gegen den VDR in VDR4Arch-Stable kompiliert und dadurch wird der Downgrade mit einem Fehler abgebrochen.
-
-Ist der Paketspeicher geleert wird über
-
+Der eigentliche Downgrade läuft über
  pacman -Syuu (Achtung zweimal "u")
-
-der eigentliche Downgrade ausgelöst.
-
-
-Abschließend muss der Paketspeicher nochmal geleert werden
- pacman -Sc --noconfirm
 
 ==Selbst kompilieren==
 In einer Archlinux-Installation, aufgesetzt auf einer virtuellen Maschine folgendes ausführen.
