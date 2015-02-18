@@ -2,15 +2,52 @@ __FORCETOC__
 ==Allgemein==
 VDR4Arch ist ein fertiger Paketsatz für VDR auf Arch Linux. Höchstes Ziel ist es dabei, die Regeln des [https://wiki.archlinux.org/index.php/DeveloperWiki Arch Linux DeveloperWikis] einzuhalten.
 
-==Installation==
-Diese Installationsanleitung setzt direkt nach der Grundinstallation aus der [[Arch-Linux| Arch Linux-Wikiseite]] an. Solltest du jetzt noch keine lauffähige Arch Linux Grundinstallation haben beginne bitte [[Arch-Linux#Installation_des_Arch_Linux|hier]]
+==Basiseinrichtung==
+Eine ausführliche Anleitung zur Grundinstallation von Arch Linux gibt es auf der [[Arch-Linux| Arch Linux-Wikiseite]]. Hier nur ein paar Schritte, die neben den x86-Systemen auch für die ARM-Systeme wichtig sind.
+
+Hostnamen setzen (z.B. "vdr01")
+ # echo vdr01 > /etc/hostname
+
+Zeitzone festlegen
+ # ln -sf /usr/share/zoneinfo/Europe/Berlin /etc/localtime
+
+ # nano /etc/locale.gen
+Von 'de_DE.UTF-8' das Kommentarzeichen entfernen
+
+Sprachen generieren
+ # locale-gen
+
+Systemsprache setzen
+ # echo 'LANG=de_DE.UTF-8' > /etc/locale.conf
+
+Tastaturlayout dauerhaft auf Deutsch stellen.
+ # echo 'KEYMAP=de' > /etc/vconsole.conf
+
+Root-Passwort setzen (Auf x86-Systemen gibt es keines, auf ARM-Systemen ist das Default 'root')
+ # passwd
+
+Und das System booten
+ # reboot
+
+==Installation VDR4Arch==
 
 Im neu gebooteten System installieren wir zuerst die vdr4arch-keyring
 
+ # pacman -S wget
  # wget http://creimer.net/vdr4arch/repo/vdr4arch-keyring-20130219-1-any.pkg.tar.xz
  # pacman -U vdr4arch-keyring-20130219-1-any.pkg.tar.xz
 
-und fügen anschließend das Repository an das Ende von /etc/pacman.conf
+Es könnte vorallem auf ARM-Systemen passieren, dass noch kein Pacman-Keyring angelegt ist. Man wird dann aufgefordert
+
+ # pacman-key --init
+ # pacman-key --populate vdr4arch
+
+auszuführen. Es ist dabei ratsam haveged, einen Entropy Harvesting Daemon, laufen zu lassen. Das beschleunigt den Vorgang enorm.
+Dieser Daemon läuft auf ARM-Systemen standardmäig und sollte nachdem er nicht mehr benötigt wird deaktiviert werden.
+
+ # systemctl disable haveged
+
+Anschließend fügt man das Repository an das Ende von /etc/pacman.conf
 
  [vdr4arch]
  Server = http://creimer.net/vdr4arch/repos/$repo/os/$arch
@@ -225,11 +262,14 @@ oder
  # ln -s ../conf.avail/50-dvbsddevice.conf .
 
 Für die Technotrend S2-6400 muss natürlich noch der Treiber installiert werden
- # pacman -S technotrend-dvb-drivers
+ # pacman -S media-build-experimental-dkms
 und mit
  # modprobe saa716x_ff
 geladen werden.
-Nach einem Neustart übernimmt das natürlich udev.
+Die Installation eines DKMS Treibers dauert einige Zeit, außerdem ist für den späteren sicheren Betrieb ein Daemon notwendig
+
+ # systemctl enable dkms
+ # systemctl start dkms
 
 Die eigentliche Konfiguration läuft über /etc/vdr/conf.avail bzw. über /etc/vdr/conf.d
 VDR spezifische Einstellungen findet man in /etc/vdr/conf.d/10-vdr.conf
@@ -248,12 +288,44 @@ Damit auch Tastatureingaben im VDR ankommen, muss die Datei /etc/systemd/system/
  TTYPath=/dev/tty8
  ExecStartPre=/usr/bin/chvt 8
 
-{{Box Hinweis|Ungetestet: Hinweis bitte entfernen, wenn es funktioniert}}
+Jetzt noch den VDR für den Autostart aktivieren
+ # systemctl enable vdr
+
+Und schließlich starten.
+ # systemctl daemon-reload
+ # systemctl start vdr
+
+===Ausgabe des Raspberry Pi===
+ # pacman -S vdr-rpihddevice
+
+Und über einen entsprechenden Symlink aktivieren
+
+ # cd /etc/vdr/conf.d
+ # ln -s ../conf.avail/50-rpihddevice.conf .
+
+Die eigentliche Konfiguration läuft über /etc/vdr/conf.avail bzw. über /etc/vdr/conf.d
+VDR spezifische Einstellungen findet man in /etc/vdr/conf.d/10-vdr.conf
+
+Plugins legen eine Config in /etc/vdr/conf.avail ab und um es zu aktivieren muss ein Symlink nach /etc/vdr/conf.d erstellt werden.
+Plugins werden in alphabetischer Reihenfolge geladen.
+
+
+Damit auch Tastatureingaben im VDR ankommen, muss die Datei /etc/systemd/system/vdr.service.d/rpi.conf angelegt werden.
+
+ [Unit]
+ Conflicts=getty@tty8.service
+ 
+ [Service]
+ StandardInput=tty
+ TTYPath=/dev/tty8
+ ExecStartPre=/usr/bin/chvt 8
+ ExecStartPre=/usr/bin/setterm --clear all --cursor off
 
 Jetzt noch den VDR für den Autostart aktivieren
  # systemctl enable vdr
 
 Und schließlich starten.
+ # systemctl daemon-reload
  # systemctl start vdr
 
 ===Optionale Einstellungen===
