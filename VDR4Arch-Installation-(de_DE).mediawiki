@@ -310,6 +310,20 @@ Plugins legen eine Config in /etc/vdr/conf.avail ab und um es zu aktivieren muss
 Plugins werden in alphabetischer Reihenfolge geladen.
 
 
+In der Datei /boot/config.txt sollte noch nach gpu_mem gesucht werden. Das steht standardmäßig auf 64MB, was für unsere Zwecke zu wenig ist.
+
+Im offiziellen Kodi-Wiki werden 128MB für den RaspberryPi 1 und 256MB für den RaspberryPi 2 vorgeschlagen
+
+ gpu_mem=256
+
+Wenn wir schon an der config.txt beschäftigt sind können wir auch gleich die Lizenzcodes für die Codecs eingeben.
+
+ decode_MPG2=0x12345678
+ decode_WVC1=0x12345678
+
+(Das sind nur Beispieleinträge eure eigenen Lizenzcodes könnt ihr [http://www.raspberrypi.com/license-keys/ hier] kaufen.)
+
+
 Damit auch Tastatureingaben im VDR ankommen, muss die Datei /etc/systemd/system/vdr.service.d/rpi.conf angelegt werden.
 
  [Unit]
@@ -370,6 +384,34 @@ wird vdrpbd installiert und über
 und
  # systemctl start vdrpbd
 wird der Daemon aktiviert und gestartet.
+
+==Kodi==
+===Kodi aus dem VDR heraus starten===
+{{Box Hinweis|Mit dem externalplayer-Plugin bleibt der VDR hängen nachdem man aus Kodi zurückkommt. Daher wird hier der Weg über die commands.conf beschrieben}}
+
+Folgende Datei nach /usr/lib/vdr/start_kodi erstellen
+ #!/bin/bash
+ (
+   export DISPLAY=:0
+   svdrpsend remo off
+   svdrpsend plug graphlcd off
+   svdrpsend plug softhddevice deta
+ 
+   kodi
+ 
+   svdrpsend remo on
+   svdrpsend plug graphlcd on
+   svdrpsend plug softhddevice atta
+ ) > /dev/null 2>&1 &
+Die Freigabe des Displays (oben beispielhaft für graphlcd) funktioniert natürlich auch bei imolcd, lcdproc und targavfd
+
+Danach die /var/lib/vdr/commands.conf um folgenden Eintrag erweitern:
+ Kodi: /usr/lib/vdr/start_kodi
+===VDR aus Kodi heraus starten===
+{{Box Hinweis|Im Aufbau}}
+
+===Wakeup mit Kodi und VDR auf dem selben System===
+{{Box Hinweis|Im Aufbau}}
 
 ==VDR4Arch-Testing==
 
