@@ -43,7 +43,7 @@ Es könnte vorallem auf ARM-Systemen passieren, dass noch kein Pacman-Keyring an
  # pacman-key --populate vdr4arch
 
 auszuführen. Es ist dabei ratsam haveged, einen Entropy Harvesting Daemon, laufen zu lassen. Das beschleunigt den Vorgang enorm.
-Dieser Daemon läuft auf ARM-Systemen standardmäig und sollte nachdem er nicht mehr benötigt wird deaktiviert werden.
+Dieser Daemon läuft auf ARM-Systemen standardmäßig und sollte nachdem er nicht mehr benötigt wird deaktiviert werden.
 
  # systemctl disable haveged
 
