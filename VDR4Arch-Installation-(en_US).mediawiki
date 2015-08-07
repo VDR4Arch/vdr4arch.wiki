@@ -2,19 +2,56 @@ __FORCETOC__
 ==General==
 VDR4Arch is a ready to use binary repository for Arch Linux. Our main goal is to follow as many rules of the [https://wiki.archlinux.org/index.php/DeveloperWiki Arch Linux DeveloperWiki] as possible.
 
-==Installation==
-This installation guide assumes that you already followed the base installation guide from the [[Arch-Linux| Arch Linux-Wiki]]. If you don't have a running Arch Linux base installation, start [[Arch-Linux#Installation_des_Arch_Linux|here]]
+==Basic installation==
+There are more detailed instructions how to install Arch Linux in the Arch Linux Wiki. Here are just a few steps which are next to the x86 systems especially interesting for ARM systems.
 
-After booting the system, we install vdr4arch-keyring first
+Set Hostname (e.g. "vdr01")
+ # echo vdr01 > /etc/hostname
 
+Set timezone
+ # ln -sf /usr/share/zoneinfo/Europe/Berlin /etc/localtime
+
+ # nano /etc/locale.gen
+Remove the hash in front of 'en_US.UTF-8'
+
+Generate locales
+ # locale-gen
+
+Set generated locale as default
+ # echo 'LANG=de_DE.UTF-8' > /etc/locale.conf
+
+Set keyboard layout permanently
+ # echo 'KEYMAP=de' > /etc/vconsole.conf
+
+Set the root password (There is no default password on x86 systems. On ARM systems the default passowrd is 'root')
+ # passwd
+
+And finally reboot the system
+ # reboot
+
+==Installation of VDR4Arch==
+
+In the rebooted system we install vdr4arch-keyring first
+
+ # pacman -S wget
  # wget http://creimer.net/vdr4arch/repo/vdr4arch-keyring-20130219-1-any.pkg.tar.xz
  # pacman -U vdr4arch-keyring-20130219-1-any.pkg.tar.xz
 
-and add the repository at the end of /etc/pacman.conf afterwards.
+Especially on ARM systemd there might not be a default pacman-keyring. The postinstall script of the keyring packages asks to run the following commands
+
+# pacman-key --init
+# pacman-key --populate vdr4arch
+
+To speed this process up it's recommended to run haveged, an entropy harvesting daemon.
+
+On ARM systems this daemon is enabled by default and should be disabled after the above mentioned process.
+
+# systemctl disable haveged
+
+To enable the vdr4arch repository add the this to the end of /etc/pacman.conf.
 
  [vdr4arch]
- SigLevel = PackageRequired
- Server = http://creimer.net/vdr4arch/repos/stable
+ Server = http://creimer.net/vdr4arch/repos/$repo/os/$arch
 
 Then we update the local package database
  # pacman -Sy
@@ -114,26 +151,19 @@ First must the driver be installed:
 Afterwards must the X-Server be configured for use with VDR. The following new configuration file is needed:
  # nano /etc/X11/xorg.conf.d/20-vdr.conf
  Section "Screen"
-   Identifier  "Screen0"
-   Device      "Device0"
-   Monitor     "HDMI1"
-   DefaultDepth  24
-   SubSection "Display"
-     Depth       24
-     Modes     "1920x1080_50" "1920x1080_60" "1920x1080_24"
-   EndSubSection
+    Identifier     "Screen0"
+    Device         "Device0"
+    Monitor        "Monitor0"
+    DefaultDepth    24
+    Option         "ExactModeTimingsDVI" "True"
+    Option         "FlatPanelProperties" "Dithering = disabled"
+    Option         "NoLogo" "True"
+    SubSection     "Display"
+        Depth       24
+        Modes      "1920x1080_50" "1920x1080_60_0" "1920x1080_24"
+    EndSubSection
  EndSection
  
- Section "Monitor"
-   Identifier  "HDMI1"
-   Modeline    "1920x1080_24"     74.230 1920 2560 2604 2752 1080 1084 1089 1125 +hsync +vsync
-   Modeline    "1920x1080_50"    148.500 1920 2448 2492 2640 1080 1084 1089 1125 +hsync +vsync
-   Modeline    "1920x1080_60"    148.500 1920 2008 2056 2200 1080 1084 1089 1125 +hsync +vsync
- EndSection
- 
- Section "Extensions"
-     Option         "Composite" "Disable"
- EndSection
 In rare occasions this file has to be expanded:
     Option         "DPI" "100x100"
     Option         "UseEdidDpi" "False"
@@ -222,7 +252,7 @@ To start vdr-fbfe frontend run:
  # pacman -S vdr
 (vdr-dvbsddevice and vdr-dvbhddevice are part of the vdr package)
 
-Create a symlink to the configuration file:
+Create a symlink to the configuration file to activate the plugin:
 
  # cd /etc/vdr/conf.d
  # ln -s ../conf.avail/50-dvbhddevice.conf .
@@ -230,10 +260,15 @@ or for SD devices
  # ln -s ../conf.avail/50-dvbsddevice.conf .
 
 The driver for the Technotrend S2-6400 has to be installed
- # pacman -S v4l-dvb-saa716x
+ # pacman -S media-build-experimental-dkms
 and loaded with 
  # modprobe saa716x_ff
 When the system is restarted, udev will load the driver automatically.
+
+The installation of a dkms driver takes quite some time and unfortunately there's also a daemon necessary.
+
+# systemctl enable dkms
+# systemctl start dkms
 
 The configuration of vdr is located in /etc/vdr/conf.avail and /etc/vdr/conf.d
 Configuration for the VDR core can be found in /etc/vdr/conf.d/10-vdr.conf
@@ -252,6 +287,50 @@ To be able to control VDR with the keyboard, the following configuration file ha
  ExecStartPre=/usr/bin/chvt 8
 
 {{Box Note|Untested, please remove this note if this works}}
+
+Enable autostart of VDR:
+ # systemctl enable vdr
+
+Start VDR:
+ # systemctl start vdr
+
+===Playback on the Raspberry Pi===
+ # pacman -S vdr-rpihddevice
+
+Create a symlink to the configuration file to activate the plugin:
+
+ # cd /etc/vdr/conf.d
+ # ln -s ../conf.avail/50-rpihddevice.conf .
+
+The configuration of vdr is located in /etc/vdr/conf.avail and /etc/vdr/conf.d
+Configuration for the VDR core can be found in /etc/vdr/conf.d/10-vdr.conf
+
+Plugins place their configuration in /etc/vdr/conf.avail. To activate a plugin, a symlink has to be made to /etc/vdr/conf.d
+Plugins are loaded in alphabetical order.
+
+In the file /boot/config.txt it's also recommended to increase the gpu_mem setting. It defaults to 64MB which is not enough for VDR.
+
+The official kodi wiki recommend 128MB for a RaspberryPi 1 and 256MB for the RaspberryPi 2
+
+ gpu_mem=256
+
+The config.txt file is also the place in which the license codes for certain Codecs need to be set
+
+ decode_MPG2=0x12345678
+ decode_WVC1=0x12345678
+
+(This is just an example. You can buy your own license codes [http://www.raspberrypi.com/license-keys/ here].)
+
+To be able to control VDR with the keyboard, the following configuration file has to be created:
+/etc/systemd/system/vdr.service.d/fullfeatured.conf
+ [Unit]
+ Conflicts=getty@tty8.service
+ 
+ [Service]
+ StandardInput=tty
+ TTYPath=/dev/tty8
+ ExecStartPre=/usr/bin/chvt 8
+ ExecStartPre=/usr/bin/setterm --clear all --cursor off
 
 Enable autostart of VDR:
  # systemctl enable vdr
@@ -301,6 +380,35 @@ To install vdrpbd:
 To enable vdrpbd:
  # systemctl enable vdrpbd
  # systemctl start vdrpbd
+
+==Kodi==
+===Start Kodi from within VDR===
+{{Box Hinweis|The externalplay plugin seems to be broken. It starts Kodi but after exiting Kodi VDR is unable to output again. But there is a working way via the commands.conf file}}
+
+Create the following file /usr/lib/vdr/start_kodi
+ #!/bin/bash
+ (
+   export DISPLAY=:0
+   svdrpsend remo off
+   svdrpsend plug graphlcd off
+   svdrpsend plug softhddevice deta
+ 
+   kodi
+ 
+   svdrpsend remo on
+   svdrpsend plug graphlcd on
+   svdrpsend plug softhddevice atta
+ ) > /dev/null 2>&1 &
+Disabling the output of another display like imonlcd, lcdproc or targavfd works exacly the same as the example above shows for graphlcd.
+
+Afterwards add the following to /var/lib/vdr/commands.conf:
+ Kodi: /usr/lib/vdr/start_kodi
+
+===Start VDR from withing Kodi===
+{{Box Hinweis|Under construction}}
+
+===Wakeup with Kodi and VDR on the same system===
+{{Box Hinweis|Under construction}}
 
 ==VDR4Arch-Testing==
 
