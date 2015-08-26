@@ -1,3 +1,35 @@
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+**Table of Contents**  *generated with [DocToc](https://github.com/thlorenz/doctoc)*
+
+- [Allgemein](#allgemein)
+- [Basiseinrichtung](#basiseinrichtung)
+- [Installation VDR4Arch](#installation-vdr4arch)
+  - [Ausgabe VA-API/VDPAU](#ausgabe-va-apivdpau)
+    - [Vorbereitung](#vorbereitung)
+      - [Intel(VA-API)](#intelva-api)
+      - [NVidia(VDPAU)](#nvidiavdpau)
+    - [Plugins](#plugins)
+      - [Softhddevice](#softhddevice)
+      - [Xineliboutput (eigenständiger VDR)](#xineliboutput-eigenst%C3%A4ndiger-vdr)
+      - [Xineliboutput (Client/Server)](#xineliboutput-clientserver)
+        - [Server](#server)
+        - [Client](#client)
+  - [Ausgabe über Full-Featured](#ausgabe-%C3%BCber-full-featured)
+  - [Ausgabe des Raspberry Pi](#ausgabe-des-raspberry-pi)
+  - [Optionale Einstellungen](#optionale-einstellungen)
+    - [Auf das Netzwerk warten](#auf-das-netzwerk-warten)
+    - [Sicherer Shutdown über den Powerbutton](#sicherer-shutdown-%C3%BCber-den-powerbutton)
+- [Kodi](#kodi)
+  - [Kodi aus dem VDR heraus starten](#kodi-aus-dem-vdr-heraus-starten)
+  - [VDR aus Kodi heraus starten](#vdr-aus-kodi-heraus-starten)
+  - [Wakeup mit Kodi und VDR auf dem selben System](#wakeup-mit-kodi-und-vdr-auf-dem-selben-system)
+- [VDR4Arch-Testing](#vdr4arch-testing)
+  - [Wechsel zurück von VDR4Arch-Testing nach VDR4Arch](#wechsel-zur%C3%BCck-von-vdr4arch-testing-nach-vdr4arch)
+- [Selbst kompilieren](#selbst-kompilieren)
+
+<!-- END doctoc generated TOC please keep comment here to allow auto update -->
+
 # Allgemein
 VDR4Arch ist ein fertiger Paketsatz für VDR auf Arch Linux. Höchstes Ziel ist es dabei, die Regeln des [Arch Linux DeveloperWikis](https://wiki.archlinux.org/index.php/DeveloperWiki) einzuhalten.
 
