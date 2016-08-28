@@ -408,11 +408,34 @@ Disabling the output of another display like imonlcd, lcdproc or targavfd works 
 Afterwards add the following to /var/lib/vdr/commands.conf:
  Kodi: /usr/lib/vdr/start_kodi
 
-===Start VDR from withing Kodi===
-{{Box Hinweis|Under construction}}
+===Use Kodi as the main frontend===
+Using Kodi as the main frontend has many advantages over the VDR OSD and frontend. The media player capabilities of Kodi are far superior to VDR, so you may use your HTPC for much more media playing tasks than with plain VDR. The vdr4arch repository provides you with all the required stuff to have VDR as so-called PVR-Backend. Means that VDR runs completely in the background, providing Kodi with Live-TV and TV recordings.
 
-===Wakeup with Kodi and VDR on the same system===
-{{Box Hinweis|Under construction}}
+====Prerequisites to port an existing VDR system====
+To modify an existing VDR system to use Kodi as the main frontend, you should do some initial tasks:
+- Uninstall all Skin plugins
+- Uninstall the vdr-softhddevice Plugin
+- Uninstall Xlogin
+After doing so, reboot the machine and get sure VDR still runs in background without logging any errors to journal.
+
+====Getting Kodi connected with VDR====
+To get Kodi connected with VDR, you need two packages from vdr4arch:
+- kodi-addon-pvr-vdr-vnsi
+- vdr-vnsiserver
+Enable both (PVR in Kodi and vnsiserver via symlink in /etc/vdr/conf.d) and Kodi should connect to your VDR daemon.
+
+====Autostarting Kodi on system startup====
+The easiest way to do so is the kodi-standalone-service package which is provided by the vdr4arch repository, but you can follow the Arch Wiki on that task: https://wiki.archlinux.org/index.php/Kodi#Autostarting_at_boot_or_ondemand
+If you decide to not use kodi-standalone-service, then please be sure to create the user, you run Kodi with, in the following way:
+```
+groupadd -g 420 kodi
+useradd -c 'kodi user' -m -u 420 -g kodi -G audio,video,network,optical -d /var/lib/kodi -s /usr/bin/nologin kodi
+```
+It is required that you use 420 for both, UID and GID, as other packages in the vdr4arch repository depend on that.
+
+====Make Kodi set the wakeup time for recordings====
+To use ACPI to wake up the computer for recordings, you may use the "kodi-setwakeup" package.
+Just install this package and enter "kodi-setwakeup" as the "Wakeuptime command" in the Kodi configuration.
 
 ==VDR4Arch-Testing==
 
