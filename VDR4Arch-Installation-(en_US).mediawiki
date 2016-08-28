@@ -413,15 +413,15 @@ Using Kodi as the main frontend has many advantages over the VDR OSD and fronten
 
 ====Prerequisites to port an existing VDR system====
 To modify an existing VDR system to use Kodi as the main frontend, you should do some initial tasks:
-- Uninstall all Skin plugins
-- Uninstall the vdr-softhddevice Plugin
-- Uninstall Xlogin
+# Uninstall all Skin plugins
+# Uninstall the vdr-softhddevice Plugin
+# Uninstall Xlogin
 After doing so, reboot the machine and get sure VDR still runs in background without logging any errors to journal.
 
 ====Getting Kodi connected with VDR====
 To get Kodi connected with VDR, you need two packages from vdr4arch:
-- kodi-addon-pvr-vdr-vnsi
-- vdr-vnsiserver
+# kodi-addon-pvr-vdr-vnsi
+# vdr-vnsiserver
 Enable both (PVR in Kodi and vnsiserver via symlink in /etc/vdr/conf.d) and Kodi should connect to your VDR daemon.
 
 ====Autostarting Kodi on system startup====
