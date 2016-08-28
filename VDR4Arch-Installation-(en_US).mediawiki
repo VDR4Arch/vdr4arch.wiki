@@ -386,6 +386,8 @@ To enable vdrpbd:
 {{Box Hinweis|The externalplay plugin seems to be broken. It starts Kodi but after exiting Kodi VDR is unable to output again. But there is a working way via the commands.conf file}}
 
 Create the following file /usr/lib/vdr/start_kodi
+
+```
  #!/bin/bash
  (
    export DISPLAY=:0
@@ -399,6 +401,8 @@ Create the following file /usr/lib/vdr/start_kodi
    svdrpsend plug graphlcd on
    svdrpsend plug softhddevice atta
  ) > /dev/null 2>&1 &
+```
+
 Disabling the output of another display like imonlcd, lcdproc or targavfd works exacly the same as the example above shows for graphlcd.
 
 Afterwards add the following to /var/lib/vdr/commands.conf:
