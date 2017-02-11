@@ -107,14 +107,11 @@ Weitere Einzelheiten können auch in der [[VDR4Arch/Paketübersicht|Paketübersi
 
 ### Vorbereitung
 
-Sollte der X-Server nicht schon auf eine andere Weise gestartet werden, muss der Start des X-Servers aktiviert werden. Dazu benötigen wir xlogin.
+Sollte der X-Server nicht schon auf eine andere Weise gestartet werden, muss der Start des X-Servers aktiviert werden. Der einfachste Weg dafür ist es, vdr-xorg zu installieren:
 
-`# pacman -S xlogin`
+`# pacman -S vdr-xorg`
 
-Dieses aktivieren wir über
-
-`# systemctl enable xlogin@vdr`
-
+Das Paket vdr-xorg erweitert die systemd-Konfiguration für VDR so, dass vor dem Start ein X-Server mitgestartet wird.
 
 #### Intel(VA-API)
 
