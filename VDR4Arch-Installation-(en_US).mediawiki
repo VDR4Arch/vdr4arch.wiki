@@ -66,14 +66,11 @@ For more details see the [[VDR4Arch/Paketübersicht|Packetlist]]
 
 ====Preparation====
 
-Isn't the X server already started differently we can use xlogin.
+If the X server isn't already started differently, you can use vdr-xorg.
 
- # pacman -S xlogin
+ # pacman -S vdr-xorg
 
-The xlogin service has to be activated with the following command:
-
- # systemctl enable xlogin@vdr
-
+The package vdr-xorg extends the systemd-configuration for VDR, so an X server is started before starting VDR.
 
 =====Intel(VA-API)=====
 
@@ -415,7 +412,7 @@ Using Kodi as the main frontend has many advantages over the VDR OSD and fronten
 To modify an existing VDR system to use Kodi as the main frontend, you should do some initial tasks:
 # Uninstall all Skin plugins
 # Uninstall the vdr-softhddevice Plugin
-# Uninstall Xlogin
+# Uninstall vdr-xorg
 After doing so, reboot the machine and get sure VDR still runs in background without logging any errors to journal.
 
 ====Getting Kodi connected with VDR====
