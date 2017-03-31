@@ -73,7 +73,7 @@ Im neu gebooteten System installieren wir zuerst die vdr4arch-keyring
 
 `# pacman -S wget`
 
-`# wget http://creimer.net/vdr4arch/repo/vdr4arch-keyring-20130219-1-any.pkg.tar.xz`
+`# wget http://creimer.net/vdr4arch/repos/vdr4arch/os/x86_64/vdr4arch-keyring-20130219-1-any.pkg.tar.xz`
 
 `# pacman -U vdr4arch-keyring-20130219-1-any.pkg.tar.xz`
 
@@ -90,7 +90,10 @@ Dieser Daemon läuft auf ARM-Systemen standardmäßig und sollte nachdem er nich
 
 Anschließend fügt man das Repository an das Ende von /etc/pacman.conf
 
-`[ Server = http://creimer.net/vdr4arch/repos/$repo/os/$arch`
+```
+[vdr4arch]
+ Server = http://creimer.net/vdr4arch/repos/$repo/os/$arch
+```
 
 Dann aktualisieren wir die lokale Paketdatenbank
 
