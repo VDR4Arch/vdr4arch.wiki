@@ -506,6 +506,11 @@ Folgende Datei nach /usr/lib/vdr/start_kodi erstellen
   svdrpsend plug softhddevice atta
 ) > /dev/null 2>&1 &
 ```
+und ausführbar machen
+
+```
+chmod +x /usr/lib/vdr/start_kodi
+```
 
 Die Freigabe des Displays (oben beispielhaft für graphlcd) funktioniert natürlich auch bei imolcd, lcdproc und targavfd
 
