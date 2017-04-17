@@ -399,6 +399,11 @@ Create the following file /usr/lib/vdr/start_kodi
    svdrpsend plug softhddevice atta
  ) > /dev/null 2>&1 &
 ```
+and make it executable
+
+```
+chmod +x /usr/lib/vdr/start_kodi
+```
 
 Disabling the output of another display like imonlcd, lcdproc or targavfd works exacly the same as the example above shows for graphlcd.
 
