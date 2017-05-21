@@ -34,7 +34,7 @@ And finally reboot the system
 In the rebooted system we install vdr4arch-keyring first
 
  # pacman -S wget
- # wget http://creimer.net/vdr4arch/repo/vdr4arch-keyring-20130219-1-any.pkg.tar.xz
+ # wget http://creimer.net/vdr4arch/repos/vdr4arch/os/x86_64/vdr4arch-keyring-20130219-1-any.pkg.tar.xz
  # pacman -U vdr4arch-keyring-20130219-1-any.pkg.tar.xz
 
 Especially on ARM systemd there might not be a default pacman-keyring. The postinstall script of the keyring packages asks to run the following commands
