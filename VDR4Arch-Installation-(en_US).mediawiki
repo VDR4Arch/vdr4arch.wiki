@@ -31,27 +31,13 @@ And finally reboot the system
 
 ==Installation of VDR4Arch==
 
-In the rebooted system we install vdr4arch-keyring first
-
- # pacman -S wget
- # wget http://creimer.net/vdr4arch/repos/vdr4arch/os/x86_64/vdr4arch-keyring-20130219-1-any.pkg.tar.xz
- # pacman -U vdr4arch-keyring-20130219-1-any.pkg.tar.xz
-
-Especially on ARM systemd there might not be a default pacman-keyring. The postinstall script of the keyring packages asks to run the following commands
-
-# pacman-key --init
-# pacman-key --populate vdr4arch
-
-To speed this process up it's recommended to run haveged, an entropy harvesting daemon.
-
-On ARM systems this daemon is enabled by default and should be disabled after the above mentioned process.
-
-# systemctl disable haveged
-
 To enable the vdr4arch repository add the this to the end of /etc/pacman.conf.
 
+```
  [vdr4arch]
- Server = http://creimer.net/vdr4arch/repos/$repo/os/$arch
+ Server = https://c-reimer.de/vdr4arch/repos/$repo/os/$arch
+ SigLevel = Never
+```
 
 Then we update the local package database
  # pacman -Sy
