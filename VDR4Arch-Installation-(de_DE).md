@@ -69,30 +69,12 @@ Und das System booten
 
 # Installation VDR4Arch
 
-Im neu gebooteten System installieren wir zuerst die vdr4arch-keyring
-
-`# pacman -S wget`
-
-`# wget http://creimer.net/vdr4arch/repos/vdr4arch/os/x86_64/vdr4arch-keyring-20130219-1-any.pkg.tar.xz`
-
-`# pacman -U vdr4arch-keyring-20130219-1-any.pkg.tar.xz`
-
-Es könnte vorallem auf ARM-Systemen passieren, dass noch kein Pacman-Keyring angelegt ist. Man wird dann aufgefordert
-
-`# pacman-key --init`
-
-`# pacman-key --populate vdr4arch`
-
-auszuführen. Es ist dabei ratsam haveged, einen Entropy Harvesting Daemon, laufen zu lassen. Das beschleunigt den Vorgang enorm.
-Dieser Daemon läuft auf ARM-Systemen standardmäßig und sollte nachdem er nicht mehr benötigt wird deaktiviert werden.
-
-`# systemctl disable haveged`
-
-Anschließend fügt man das Repository an das Ende von /etc/pacman.conf
+Das Repository fügt man ans Ender von /etc/pacman.conf an
 
 ```
 [vdr4arch]
- Server = http://creimer.net/vdr4arch/repos/$repo/os/$arch
+ Server = https://c-reimer.de/vdr4arch/repos/$repo/os/$arch
+ SigLevel = Never
 ```
 
 Dann aktualisieren wir die lokale Paketdatenbank
