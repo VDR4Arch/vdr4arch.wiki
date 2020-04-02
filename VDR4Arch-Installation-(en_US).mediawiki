@@ -425,30 +425,6 @@ It is required that you use 420 for both, UID and GID, as other packages in the 
 To use ACPI to wake up the computer for recordings, you may use the "kodi-setwakeup" package.
 Just install this package and enter "kodi-setwakeup" as the "Wakeuptime command" in the Kodi configuration.
 
-==VDR4Arch-Testing==
-
- [vdr4arch-testing]
- SigLevel = PackageRequired
- Server = http://creimer.net/vdr4arch/repos/next
- 
- [vdr4arch]
- SigLevel = PackageRequired
- Server = http://creimer.net/vdr4arch/repos/stable
-
-====Switch back from VDR4Arch-Testing to VDR4Arch====
-
-At first. Remove
-
- [vdr4arch-next]
- SigLevel = PackageRequired
- Server = http://creimer.net/vdr4arch/repos/next
-
-from /etc/pacman.conf
-
-To start the actual downgrading process:
-
- pacman -Syuu (pay attention to the second "u")
-
 ==Compile VDR4Arch==
 You need a running Arch Linux base installation on a virtual machine.
 
