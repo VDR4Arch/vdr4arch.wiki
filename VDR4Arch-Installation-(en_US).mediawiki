@@ -35,7 +35,7 @@ To enable the vdr4arch repository add the this to the end of /etc/pacman.conf.
 
 ```
  [vdr4arch]
- Server = https://c-reimer.de/vdr4arch/repos/$repo/os/$arch
+ Server = https://vdr4arch.github.io/$arch
  SigLevel = Never
 ```
 
