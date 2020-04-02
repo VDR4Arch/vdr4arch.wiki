@@ -1,9 +1,9 @@
 __FORCETOC__
 
-# Allgemein
+==Allgemein==
 VDR4Arch ist ein fertiger Paketsatz für VDR auf Arch Linux. Höchstes Ziel ist es dabei, die Regeln des [Arch Linux DeveloperWikis](https://wiki.archlinux.org/index.php/DeveloperWiki) einzuhalten.
 
-# Basiseinrichtung
+==Basiseinrichtung==
 Eine ausführliche Anleitung zur Grundinstallation von Arch Linux gibt es auf der [Arch Linux-Wikiseite]([Arch-Linux|)]. Hier nur ein paar Schritte, die neben den x86-Systemen auch für die ARM-Systeme wichtig sind.
 
 Hostnamen setzen (z.B. "vdr01")
@@ -58,9 +58,9 @@ Dann aktualisieren wir die lokale Paketdatenbank
 kann man die verfügbaren Pakete auflisten.<br/>
 Weitere Einzelheiten können auch in der [[VDR4Arch/Paketübersicht|Paketübersicht](vdr4arch])] nachgelesen werden.<br/>
 
-## Ausgabe VA-API/VDPAU
+===Ausgabe VA-API/VDPAU===
 
-### Vorbereitung
+====Vorbereitung====
 
 Sollte der X-Server nicht schon auf eine andere Weise gestartet werden, muss der Start des X-Servers aktiviert werden. Der einfachste Weg dafür ist es, vdr-xorg zu installieren:
 
@@ -68,7 +68,7 @@ Sollte der X-Server nicht schon auf eine andere Weise gestartet werden, muss der
 
 Das Paket vdr-xorg erweitert die systemd-Konfiguration für VDR so, dass vor dem Start ein X-Server mitgestartet wird.
 
-#### Intel(VA-API)
+====Intel(VA-API)====
 
 Zuerst muss der Treiber installiert werden:
 
@@ -150,7 +150,7 @@ und erstellen die Datei /home/vdr/.xinitrc
 `#!/usr/bin/bash
 xrandr --output HDMI1 --set "Broadcast RGB" "Full"`
 
-#### NVidia(VDPAU)
+=====NVidia(VDPAU)=====
 
 Zuerst muss der Treiber installiert werden
 `# pacman -S nvidia`
@@ -227,9 +227,9 @@ aus.
    Subdevice #0: subdevice #0
 ```
 
-### Plugins
+====Plugins====
 
-#### Softhddevice
+=====Softhddevice=====
 
 `# pacman -S vdr-softhddevice`
 
@@ -239,7 +239,7 @@ Und über einen entsprechenden Symlink aktivieren
 
 `# ln -s ../conf.avail/50-softhddevice.conf .`
 
-#### Xineliboutput (eigenständiger VDR)
+=====Xineliboutput (eigenständiger VDR)=====
 
 `# pacman -S vdr-xineliboutput`
 
@@ -251,9 +251,9 @@ Und über einen entsprechenden Symlink aktivieren
 
 Setze `--local=sxfe` (oder `--local=fbfe`) und `--remote=none` in der /etc/vdr/conf.d/50-xineliboutput.conf
 
-#### Xineliboutput (Client/Server)
+=====Xineliboutput (Client/Server)=====
 
-##### Server
+======Server======
 
 `# pacman -S vdr-xineliboutput`
 
@@ -265,7 +265,7 @@ Und über einen entsprechenden Symlink aktivieren
 
 Setze `--local=none` und `--remote=3789` in der /etc/vdr/conf.d/50-xineliboutput.conf
 
-##### Client
+======Client======
 
 Installiere die Xineliboutput Frontends
 
@@ -279,7 +279,7 @@ Um vdr-fbfe zu starten:
 
 `# vdr-fbfe <IP-Adresse des Servers>`
 
-## Ausgabe über Full-Featured
+===Ausgabe über Full-Featured===
 
 `# pacman -S vdr`
 
@@ -331,7 +331,7 @@ Und schließlich starten.
 
 `# systemctl start vdr`
 
-## Ausgabe des Raspberry Pi
+===Ausgabe des Raspberry Pi===
 
 `# pacman -S vdr-rpihddevice`
 
@@ -387,8 +387,8 @@ Und schließlich starten.
 
 `# systemctl start vdr`
 
-## Optionale Einstellungen
-### Auf das Netzwerk warten
+===Optionale Einstellungen===
+====Auf das Netzwerk warten====
 
 Für den Fall, dass ein Plugin nicht dazu in der Lage ist, selbstständig auf eine Netzwerkverbindung zu warten sollte folgendes geändert werden.
 
@@ -418,7 +418,7 @@ Für NetworkManager ist es dieser Befehl
 
 `# systemctl enable NetworkManager-wait-online`
 
-### Sicherer Shutdown über den Powerbutton
+====Sicherer Shutdown über den Powerbutton====
 
 Der Powerbutton wird normalerweise von systemd beobachtet. Systemd löst beim Drücken den Shutdown aus. Das wäre alles kein Problem, wenn da nicht der VDR wäre. Der Timer wird nur gespeichert, wenn der VDR den Shutdown selbst auslöst.
 
@@ -437,8 +437,8 @@ und
 
 wird der Daemon aktiviert und gestartet.
 
-# Kodi
-## Kodi aus dem VDR heraus starten
+==Kodi==
+===Kodi aus dem VDR heraus starten===
 Mit dem externalplayer-Plugin bleibt der VDR hängen nachdem man aus Kodi zurückkommt. Daher wird hier der Weg über die commands.conf beschrieben
 
 Folgende Datei nach /usr/lib/vdr/start_kodi erstellen
@@ -470,12 +470,12 @@ Danach die /var/lib/vdr/commands.conf um folgenden Eintrag erweitern:
 
 `Kodi: /usr/lib/vdr/start_kodi`
 
-## VDR aus Kodi heraus starten
+===VDR aus Kodi heraus starten===
 
-## Wakeup mit Kodi und VDR auf dem selben System
+===Wakeup mit Kodi und VDR auf dem selben System===
 
 
-# Selbst kompilieren
+==Selbst kompilieren==
 In einer Archlinux-Installation, aufgesetzt auf einer virtuellen Maschine folgendes ausführen.
 
 Installation der Entwicklungsumgebung
