@@ -48,9 +48,9 @@ lists the available packages.<br/>
 For more details see the [[VDR4Arch/Paketübersicht|Packetlist]]
 <br/>
 
-===GPU specific configuration (for both, VDR-OSD and Kodi)===
+==GPU specific configuration (for both, VDR-OSD and Kodi)==
 
-====Intel (VA-API)====
+===Intel (VA-API)===
 
 First must the driver be installed:
  pacman -S xf86-video-intel
@@ -78,7 +78,7 @@ After doing so, recreate your initcpio:
 
 Rebooting now should switch your TV to 1920x1080@50 directly.
 
-====NVidia(VDPAU)====
+===NVidia(VDPAU)===
 
 First must the driver be installed:
  pacman -S nvidia
