@@ -48,9 +48,61 @@ lists the available packages.<br/>
 For more details see the [[VDR4Arch/Paketübersicht|Packetlist]]
 <br/>
 
-===Output with VA-API/VDPAU===
+===GPU specific configuration (for both, VDR-OSD and Kodi)===
 
-====Preparation====
+====Intel (VA-API)====
+
+First must the driver be installed:
+ pacman -S xf86-video-intel
+
+For all HTPC systems it is strongly recommended to save a fixed edid.bin for reliable booting even if, for example, the AV receiver is switched off. As the intel driver is running inside the kernel we have to pass the edid.bin at boot time which does require some boot manager reconfiguration.
+
+At first grab the edid.bin from the running system with a command like this:
+
+ # cp /sys/class/drm/card0-HDMI-A-2/edid /usr/lib/firmware/edid/edid.bin
+
+If you copied from the correct HDMI connector, then this file should have a size above 0 bytes. If your file is a zero byte file, try with HDMI-A-1 instead of HDMI-A-2. Also remember this port number for future use if you have to use a different one.
+
+Next change the kernel boot options in your boot loader. For systemd-boot this is usually done in /boot/loader/entries/$NAME.conf. Here you have to add the following to the "options" line (keep whatever already is there and add your additions separated with one space character):
+
+ video=HDMI-A-2:1920x1080@50D drm.edid_firmware=HDMI-A-2:edid/edid.bin
+
+The resolution setting only works if you load the driver early in the boot stage which does require some additional changes in your /etc/mkinitcpio.conf (again: Keep everything that is in these lists and add the new option separated with one space character):
+
+ MODULES=(i915)
+ FILES=(/usr/lib/firmware/edid/edid.bin)
+
+After doing so, recreate your initcpio:
+
+ # mkinitcpio -p linux
+
+Rebooting now should switch your TV to 1920x1080@50 directly.
+
+====NVidia(VDPAU)====
+
+First must the driver be installed:
+ pacman -S nvidia
+
+For all HTPC systems it is strongly recommended to save a fixed edid.bin for reliable booting even if, for example, the AV receiver is switched off. To do this on Nvidia systems, at first create a new file /etc/X11/10-nvidia.conf with the following content:
+
+ Section "Device"
+   Identifier "Device0"
+   Driver "nvidia"
+   Option "CustomEDID" "DFP-1:/etc/X11/edid.bin"
+   Option "IgnoreEDID" "true"
+   Option "UseEDID" "false"
+   Option "ModeDebug" "true"
+ EndSection
+
+The edid file itself can be generated with the following commands:
+ # X -verbose 6 > /tmp/xlog 2>&1
+The above command has to be terminated with Ctrl-C after about 5 seconds. Finally run the following command:
+ # nvidia-xconfig --extract-edids-from-file=/tmp/xlog --extract-edids-output-file=/etc/X11/edid.bin
+
+
+==Using VDR's built-in OSD==
+
+===Preparation===
 
 If the X server isn't already started differently, you can use vdr-xorg.
 
@@ -58,10 +110,9 @@ If the X server isn't already started differently, you can use vdr-xorg.
 
 The package vdr-xorg extends the systemd-configuration for VDR, so an X server is started before starting VDR.
 
-=====Intel(VA-API)=====
+===GPU-secific settings===
 
-First must the driver be installed:
- pacman -S xf86-video-intel
+====Intel (VA-API)====
 
 Afterwards must the X-Server be configured for use with VDR. The following new configuration file is needed:
  # nano /etc/X11/xorg.conf.d/20-vdr.conf
@@ -125,11 +176,7 @@ and add or edit the file /home/vdr/.xinitrc
  #!/usr/bin/bash
  xrandr --output HDMI1 --set "Broadcast RGB" "Full"
 
-
-=====NVidia(VDPAU)=====
-
-First must the driver be installed:
- pacman -S nvidia
+====NVidia(VDPAU)====
 
 Afterwards must the X-Server be configured for use with VDR. The following new configuration file is needed:
  # nano /etc/X11/xorg.conf.d/20-vdr.conf
@@ -146,19 +193,6 @@ Afterwards must the X-Server be configured for use with VDR. The following new c
         Modes      "1920x1080_50" "1920x1080_60_0" "1920x1080_24"
     EndSubSection
  EndSection
- 
-In rare occasions this file has to be expanded:
-    Option         "DPI" "100x100"
-    Option         "UseEdidDpi" "False"
-For screens with wrong DPI data
-    Option         "CustomEDID" "DFP-0:/etc/X11/edid.bin"
-The above line loads a custom edid
-
-
-The edid file can be generated with the following commands:
- # X -verbose 6 > /tmp/xlog 2>&1
-The above command has to be terminated with Ctrl-C after about 5 seconds. Finally run the following command:
- # nvidia-xconfig --extract-edids-from-file=/tmp/xlog --extract-edids-output-file=/etc/X11/edid.bin
 
 To make sound working, we have to set the default ALSA output device in /etc/asound.conf
 
@@ -186,9 +220,9 @@ The list of sound devices can be get with the following command:
    Subdevices: 0/1
    Subdevice #0: subdevice #0
 
-====Plugins====
+===Plugins===
 
-=====Softhddevice=====
+====Softhddevice====
 
  # pacman -S vdr-softhddevice
 
@@ -197,7 +231,7 @@ And activate it with a corresponding symlink.
  # cd /etc/vdr/conf.d
  # ln -s ../conf.avail/50-softhddevice.conf .
 
-=====Xineliboutput (stand-alone VDR)=====
+====Xineliboutput (stand-alone VDR)====
  # pacman -S vdr-xineliboutput xineliboutput-frontends
 
 And activate it with a corresponding symlink.
@@ -207,8 +241,8 @@ And activate it with a corresponding symlink.
 
 Set --local=sxfe (or --local=fbfe) and --remote=none in /etc/vdr/conf.d/50-xineliboutput.conf
 
-=====Xineliboutput (Client/Server)=====
-======Server======
+====Xineliboutput (Client/Server)====
+=====Server=====
  # pacman -S vdr-xineliboutput
 
 And activate it with a corresponding symlink.
@@ -218,7 +252,7 @@ And activate it with a corresponding symlink.
 
 Set --local=none and --remote=3789 in /etc/vdr/conf.d/50-xineliboutput.conf
 
-======Client======
+=====Client=====
 
 Install Xineliboutput frontends
 
@@ -233,7 +267,7 @@ To start vdr-fbfe frontend run:
 
 ===Playback using Full-Featured DVB devices===
  # pacman -S vdr
-(vdr-dvbsddevice and vdr-dvbhddevice are part of the vdr package)
+(vdr-dvbsddevice and vdr-dvbhddevice are actually no longer part of the vdr package and currently you have to find your own way to get them. Either someone creates a pull request to get them back into our repo or at some time this documentation section has to go)
 
 Create a symlink to the configuration file to activate the plugin:
 
