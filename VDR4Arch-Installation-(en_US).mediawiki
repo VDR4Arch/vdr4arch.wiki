@@ -1,4 +1,5 @@
-__FORCETOC__
+__TOC__
+
 ==General==
 VDR4Arch is a ready to use binary repository for Arch Linux. Our main goal is to follow as many rules of the [https://wiki.archlinux.org/index.php/DeveloperWiki Arch Linux DeveloperWiki] as possible.
 
@@ -303,7 +304,7 @@ To be able to control VDR with the keyboard, the following configuration file ha
  TTYPath=/dev/tty8
  ExecStartPre=/usr/bin/chvt 8
 
-{{Box Note|Untested, please remove this note if this works}}
+ Note: Untested, please remove this note if this works
 
 Enable autostart of VDR:
  # systemctl enable vdr
@@ -400,7 +401,7 @@ To enable vdrpbd:
 
 ==Kodi==
 ===Start Kodi from within VDR===
-{{Box Hinweis|The externalplay plugin seems to be broken. It starts Kodi but after exiting Kodi VDR is unable to output again. But there is a working way via the commands.conf file}}
+ Note: The externalplay plugin seems to be broken. It starts Kodi but after exiting Kodi VDR is unable to output again. But there is a working way via the commands.conf file
 
 Create the following file /usr/lib/vdr/start_kodi
 
